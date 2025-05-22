@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="OverviewBar">
+        <attr name="Overviewer" format="reference" />
+    </declare-styleable>
+    <declare-styleable name="AddAndSubPreference">
+        <attr name="customIcon" format="reference" />
+        <attr name="customTitle" format="reference|string" />
+    </declare-styleable>
+</resources>

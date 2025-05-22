@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/activity_main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="true">
+
+    <!-- Main vertical layout -->
+    <LinearLayout
+        android:id="@+id/main_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/background"
+        android:orientation="vertical">
+
+        <include
+            android:id="@+id/custom_nav"
+            layout="@layout/custom_action_bar" />
+
+        <com.gamestar.perfectpiano.keyboard.Navigator
+            android:id="@+id/navigator"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/natigator_height"
+            android:background="@drawable/navigator_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/rr_arrow"
+                android:layout_width="@dimen/natigator_bt_width"
+                android:layout_height="@dimen/natigator_bt_width"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="@dimen/natigator_bt_margin"
+                android:background="@drawable/left_arrow"
+                android:scaleType="fitStart" />
+
+            <ImageView
+                android:id="@+id/r_arrow"
+                android:layout_width="@dimen/natigator_bt_width"
+                android:layout_height="@dimen/natigator_bt_width"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="@dimen/natigator_bt_margin"
+                android:background="@drawable/l_arrow"
+                android:scaleType="fitStart" />
+
+            <com.gamestar.perfectpiano.keyboard.OverviewBar
+                android:id="@+id/overview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:layout_marginLeft="@dimen/natigator_overview_margin"
+                android:layout_marginTop="@dimen/natigator_overview_margin_v"
+                android:layout_marginRight="@dimen/natigator_overview_margin"
+                android:layout_marginBottom="@dimen/natigator_overview_margin_v"
+                android:layout_weight="10"
+                android:scaleType="fitStart" />
+
+            <ImageView
+                android:id="@+id/f_arrow"
+                android:layout_width="@dimen/natigator_bt_width"
+                android:layout_height="@dimen/natigator_bt_width"
+                android:layout_gravity="center_vertical"
+                android:layout_marginRight="@dimen/natigator_bt_margin"
+                android:layout_weight="0"
+                android:background="@drawable/r_arrow"
+                android:scaleType="fitStart" />
+
+            <ImageView
+                android:id="@+id/ff_arrow"
+                android:layout_width="@dimen/natigator_bt_width"
+                android:layout_height="@dimen/natigator_bt_width"
+                android:layout_gravity="center_vertical"
+                android:layout_marginRight="@dimen/natigator_bt_margin"
+                android:layout_weight="0"
+                android:background="@drawable/right_arrow"
+                android:scaleType="fitStart" />
+        </com.gamestar.perfectpiano.keyboard.Navigator>
+
+        <com.chengtao.pianoview.view.PianoView
+            android:id="@+id/pv"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </LinearLayout>
+
+    <!-- Sidebar added on the right side -->
+    <com.gamestar.perfectpiano.keyboard.PerfectPianoSidebar
+        android:id="@+id/perfect_piano_sidebar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="@color/white" />
+
+</FrameLayout>

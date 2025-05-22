@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:weightSum="3">
+
+        <com.gamestar.perfectpiano.learn.LearnModeSettingChildView
+            android:id="@+id/setting_diff_degree"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#6788ce"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/lm_launcher_dialog_left_padding"
+            android:paddingTop="@dimen/lm_launcher_dialog_top_padding"
+            android:paddingRight="@dimen/lm_launcher_dialog_left_padding"
+            android:paddingBottom="@dimen/lm_launcher_dialog_top_padding" />
+
+        <com.gamestar.perfectpiano.learn.LearnModeSettingChildView
+            android:id="@+id/setting_learn_mode"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#85be72"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/lm_launcher_dialog_left_padding"
+            android:paddingTop="@dimen/lm_launcher_dialog_top_padding"
+            android:paddingRight="@dimen/lm_launcher_dialog_left_padding"
+            android:paddingBottom="@dimen/lm_launcher_dialog_top_padding" />
+
+        <com.gamestar.perfectpiano.learn.LearnModeSettingChildView
+            android:id="@+id/setting_play_mode"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#65bad8"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/lm_launcher_dialog_left_padding"
+            android:paddingTop="@dimen/lm_launcher_dialog_top_padding"
+            android:paddingRight="@dimen/lm_launcher_dialog_left_padding"
+            android:paddingBottom="@dimen/lm_launcher_dialog_top_padding" />
+    </LinearLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/lm_launcher_start_area_height"
+        android:background="@color/white"
+        android:paddingLeft="10dp"
+        android:paddingTop="5dp"
+        android:paddingRight="10dp"
+        android:paddingBottom="5dp">
+
+        <TextView
+            android:id="@+id/auto_slide_view"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentStart="true"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/ripple_grey_rect_drawable"
+            android:drawablePadding="5dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:text="Auto Scroll"
+            android:textAllCaps="true"
+            android:textColor="@color/learnsong_mode_dialog_titlecolor"
+            android:textSize="@dimen/lm_launcher_text_size"
+            app:drawableLeftCompat="@drawable/dialog_item_selsected_sign" />
+
+        <Button
+            android:id="@+id/start_button"
+            android:layout_width="@dimen/lm_launcher_start_btn_width"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="5dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Start"
+            android:textAllCaps="true" />
+    </RelativeLayout>
+</LinearLayout>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:progressbar="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:descendantFocusability="blocksDescendants"
+    android:orientation="vertical"
+    android:paddingLeft="5dp"
+    android:paddingRight="5dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:minHeight="@dimen/song_list_item_min_height"
+        android:orientation="horizontal"
+        android:weightSum="10">
+
+        <ImageView
+            android:id="@+id/album_art"
+            android:layout_width="@dimen/album_art_size"
+            android:layout_height="@dimen/album_art_size"
+            android:layout_gravity="start|center_vertical"
+            android:scaleType="centerCrop"
+            android:src="@drawable/default_album_art" />
+
+        <LinearLayout
+            android:id="@+id/song_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="10dp"
+            android:layout_weight="10"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="start|top"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="this is song title"
+                android:textColor="@color/listpage_item_title_color"
+                android:textSize="@dimen/song_title_size" />
+
+            <TextView
+                android:id="@+id/artist"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="start|top"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="artist or signer"
+                android:textColor="@color/listpage_item_artist_color"
+                android:textSize="@dimen/song_artist_size" />
+
+            <RelativeLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp">
+
+                <ImageView
+                    android:id="@+id/song_diff_image"
+                    android:layout_width="@dimen/song_item_diff_view_width"
+                    android:layout_height="@dimen/song_item_diff_view_height"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/song_lv_1" />
+
+                <ImageView
+                    android:id="@+id/song_diff_stars"
+                    android:layout_width="@dimen/song_item_stars_width"
+                    android:layout_height="@dimen/song_item_stars_height"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="5dp"
+                    android:layout_toEndOf="@+id/song_diff_image"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/song_completeness_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="5dp"
+                    android:layout_toEndOf="@+id/song_diff_image"
+                    android:singleLine="true"
+                    android:textColor="@color/listpage_item_artist_color"
+                    android:textSize="@dimen/song_portrait_progress_text_size"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/song_completeness_score"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="1dp"
+                    android:layout_toEndOf="@+id/song_completeness_text"
+                    android:singleLine="true"
+                    android:text="0%"
+                    android:textColor="@color/mp_dialog_main_color"
+                    android:textSize="@dimen/song_portrait_progress_text_size"
+                    android:visibility="gone" />
+            </RelativeLayout>
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ver_divider"
+            android:layout_width="1dp"
+            android:layout_height="@dimen/song_item_line_height"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="@dimen/song_item_box_margin_hor_half"
+            android:layout_weight="0"
+            android:scaleType="fitXY"
+            android:src="@drawable/song_item_box_line"
+            android:visibility="gone" />
+
+        <CheckBox
+            android:id="@+id/checkbox_collect"
+            style="@style/Widget.MaterialComponents.CompoundButton.CheckBox"
+            android:layout_width="@dimen/song_item_box_size"
+            android:layout_height="@dimen/song_item_box_size"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginStart="@dimen/song_item_box_margin_hor_half"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="0" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="wrap_content"
+        android:layout_height="1px"
+        android:layout_marginStart="@dimen/learn_song_list_divider_margin"
+        android:layout_marginTop="2dp"
+        android:background="@color/dialog_hor_divider_color" />
+</LinearLayout>

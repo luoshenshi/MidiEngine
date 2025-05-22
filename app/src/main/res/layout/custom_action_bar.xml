@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/custom_action_bar_height"
+    android:background="@color/custom_ationbar_bg"
+    android:gravity="center_vertical">
+
+    <ImageView
+        android:id="@+id/back_btn"
+        android:layout_width="@dimen/custom_action_bar_bt_width"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_alignParentLeft="true"
+        android:layout_marginLeft="@dimen/custom_action_bar_horizontal_margin"
+        android:layout_marginRight="@dimen/custom_action_bar_half_padding"
+        android:background="@drawable/action_bar_button_bg"
+        android:padding="8dp"
+        android:src="@drawable/actionbar_back_icn" />
+
+    <ImageView
+        android:id="@+id/first_left_key"
+        android:layout_width="@dimen/custom_action_bar_bt_width_with_padding"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_toRightOf="@+id/back_btn"
+        android:background="@drawable/action_bar_button_bg"
+        android:paddingLeft="@dimen/custom_action_bar_half_padding"
+        android:paddingTop="5dp"
+        android:paddingRight="@dimen/custom_action_bar_half_padding"
+        android:paddingBottom="5dp"
+        android:src="@drawable/actionbar_metronome_off" />
+
+    <View
+        android:id="@+id/split_line"
+        android:layout_width="1dp"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_toRightOf="@+id/first_left_key"
+        android:background="#404040" />
+
+    <ImageView
+        android:id="@+id/second_left_key"
+        android:layout_width="@dimen/custom_action_bar_bt_width_with_padding"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_toRightOf="@+id/split_line"
+        android:background="@drawable/action_bar_button_bg"
+        android:paddingLeft="@dimen/custom_action_bar_half_padding"
+        android:paddingTop="5dp"
+        android:paddingRight="@dimen/custom_action_bar_half_padding"
+        android:paddingBottom="5dp"
+        android:src="@drawable/actionbar_record" />
+
+    <ImageView
+        android:id="@+id/sixth_right_key"
+        android:layout_width="@dimen/custom_action_bar_bt_width"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_marginRight="@dimen/custom_action_bar_bt_margin"
+        android:layout_toLeftOf="@+id/fifth_right_key"
+        android:background="@drawable/action_bar_button_bg"
+        android:padding="5dp"
+        android:src="@drawable/action_bar_pedal_up" />
+
+    <ImageView
+        android:id="@+id/fifth_right_key"
+        android:layout_width="@dimen/custom_action_bar_bt_width"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_marginRight="@dimen/custom_action_bar_bt_margin"
+        android:layout_toLeftOf="@+id/fourth_right_key"
+        android:background="@drawable/action_bar_button_bg"
+        android:padding="5dp"
+        android:src="@drawable/actionbar_fx" />
+
+    <ImageView
+        android:id="@+id/fourth_right_key"
+        android:layout_width="@dimen/custom_action_bar_bt_width"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_marginRight="@dimen/custom_action_bar_bt_margin"
+        android:layout_toLeftOf="@+id/third_right_key"
+        android:background="@drawable/action_bar_button_bg"
+        android:padding="5dp"
+        android:src="@drawable/actionbar_single_row" />
+
+    <ImageView
+        android:id="@+id/third_right_key"
+        android:layout_width="@dimen/custom_action_bar_bt_width"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_marginRight="@dimen/custom_action_bar_bt_margin"
+        android:layout_toLeftOf="@+id/second_right_key"
+        android:background="@drawable/action_bar_button_bg"
+        android:padding="5dp"
+        android:src="@drawable/actionbar_choose_label" />
+
+    <ImageView
+        android:id="@+id/second_right_key"
+        android:layout_width="@dimen/custom_action_bar_bt_width"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_marginRight="@dimen/custom_action_bar_bt_margin"
+        android:layout_toLeftOf="@+id/menu_key"
+        android:background="@drawable/action_bar_button_bg"
+        android:padding="5dp"
+        android:src="@drawable/actionbar_ins_grand_piano" />
+
+    <ImageView
+        android:id="@+id/menu_key"
+        android:layout_width="@dimen/custom_action_bar_bt_width"
+        android:layout_height="@dimen/custom_action_bar_bt_width"
+        android:layout_alignParentRight="true"
+        android:layout_marginRight="@dimen/custom_action_bar_horizontal_margin"
+        android:background="@drawable/action_bar_button_bg"
+        android:padding="5dp"
+        android:src="@drawable/actionbar_menu_icn" />
+</RelativeLayout>

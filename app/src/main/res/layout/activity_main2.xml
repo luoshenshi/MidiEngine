@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_view"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#ff000000">
+
+    <!-- Main Content (Left Side) -->
+    <LinearLayout
+        android:id="@+id/main_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include
+            android:id="@+id/custom_nav"
+            layout="@layout/custom_action_bar" />
+
+        <!-- Top Section (50% Height) -->
+        <FrameLayout
+            android:id="@+id/top_part_layout"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="0.5">
+
+            <LinearLayout
+                android:id="@+id/learn_top_layout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/song_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start|top"
+                android:layout_marginTop="@dimen/lm_title_margin_top"
+                android:text="any song"
+                android:textColor="@color/button_white" />
+
+            <ImageButton
+                android:id="@+id/lm_hand_button"
+                android:layout_width="@dimen/lm_hand_bt_width"
+                android:layout_height="@dimen/lm_hand_bt_height"
+                android:layout_gravity="end|top"
+                android:layout_marginTop="@dimen/lm_loop_btn_top_margin"
+                android:layout_marginEnd="@dimen/lm_hands_btn_right_margin"
+                android:background="@drawable/ripple_grey_rect_drawable"
+                android:scaleType="fitCenter"
+                android:src="@drawable/lm_both_ic" />
+
+            <ImageButton
+                android:id="@+id/lm_loop_button"
+                android:layout_width="@dimen/lm_hand_bt_width"
+                android:layout_height="@dimen/lm_hand_bt_height"
+                android:layout_gravity="end|top"
+                android:layout_marginTop="@dimen/lm_loop_btn_top_margin"
+                android:layout_marginEnd="@dimen/lm_loop_btn_right_margin"
+                android:background="@drawable/ripple_grey_rect_drawable"
+                android:scaleType="fitCenter"
+                android:src="@drawable/loop_none_ic" />
+
+            <ImageButton
+                android:id="@+id/lm_fullscreen_button"
+                android:layout_width="@dimen/lm_hand_bt_width"
+                android:layout_height="@dimen/lm_hand_bt_height"
+                android:layout_gravity="end|top"
+                android:layout_marginTop="@dimen/lm_loop_btn_top_margin"
+                android:layout_marginEnd="@dimen/lm_loop_btn_right_margin"
+                android:background="@drawable/ripple_grey_rect_drawable"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_baseline_fullscreen_24"
+                android:visibility="gone"
+                app:tint="@color/grey" />
+
+            <TextView
+                android:id="@+id/seek_bar_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="@drawable/lm_seek_time_bg"
+                android:paddingLeft="12dp"
+                android:paddingTop="6dp"
+                android:paddingRight="12dp"
+                android:paddingBottom="6dp"
+                android:text="00:00"
+                android:textColor="@color/white"
+                android:textSize="@dimen/drop_seek_time_size"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Piano View (50% Height) -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="0.5">
+
+            <include
+                android:id="@+id/piano"
+                layout="@layout/piano_view_double" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Sidebar (Right Side) -->
+    <com.gamestar.perfectpiano.keyboard.PerfectPianoSidebar
+        android:id="@+id/perfect_piano_sidebar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="@color/white" />
+</FrameLayout>
