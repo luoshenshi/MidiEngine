@@ -2,7 +2,7 @@ package com.gamestar.opengl;
 
 /* loaded from: classes.dex */
 public class GLRect {
-    private GLPoint mAnchorPoint;
+    private final GLPoint mAnchorPoint;
     public GLPoint mOrigin;
     public GLSize mSize;
 
@@ -18,10 +18,7 @@ public class GLRect {
         GLSize gLSize = this.mSize;
         float f11 = gLSize.width + left;
         float f12 = gLSize.height + top;
-        if (left < f11 && top < f12 && f7 >= left && f7 < f11 && f10 >= top && f10 < f12) {
-            return true;
-        }
-        return false;
+        return left < f11 && top < f12 && f7 >= left && f7 < f11 && f10 >= top && f10 < f12;
     }
 
     public GLPoint getAnchorPoint() {

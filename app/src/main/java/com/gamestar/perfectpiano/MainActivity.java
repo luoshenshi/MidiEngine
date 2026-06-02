@@ -14,6 +14,8 @@ import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -56,7 +58,7 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
     private Navigator navigator;
     private OverviewBar overviewBar;
     private PerfectPianoSidebar sidebar;
-    private boolean isSidebarOpen = false;//    private SeekBar seekBar;
+    private boolean isSidebarOpen = false;
     private static final int REQUEST_CODE_PICK_FILE = 1;
     private static final int REQUEST_CODE_PERMISSION = 2;
     private MidiProcessor midiProcessor;
@@ -67,29 +69,33 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
     private File midiTempFile;
     private boolean sustainActive = false;
     private SoundbankPlayer soundbankPlayer;
-    ImageView sustainPedal;
+    private ImageView sustainPedal;
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        // Make UI Full Screen
+
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         View rootView = findViewById(android.R.id.content);
         rootView.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
             int height = rootView.getHeight();
             if (height > 0) {
-                View pianoView = findViewById(R.id.pv);
-                ViewGroup.LayoutParams params = pianoView.getLayoutParams();
-                params.height = height; // Stretch PianoView to full screen
-                pianoView.setLayoutParams(params);
+                View pView = findViewById(R.id.pv);
+                ViewGroup.LayoutParams params = pView.getLayoutParams();
+                params.height = height;
+                pView.setLayoutParams(params);
             }
         });
+
         pianoView = findViewById(R.id.pv);
         navigator = findViewById(R.id.navigator);
         overviewBar = findViewById(R.id.overview);
         String soundFontPath = extractSoundFont("instrument-0-0.sf2");
         hideSystemUI();
+
         soundbankPlayer = new SoundbankPlayer(soundFontPath);
         sidebar = findViewById(R.id.perfect_piano_sidebar);
         adjustSidebarWidth();
@@ -114,9 +120,7 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
             }
 
             @Override
-            public void onPianoClick(Piano.PianoKeyType type, Piano.PianoVoice voice, int group, int positionOfGroup, int noteIndex) {
-
-            }
+            public void onPianoClick(Piano.PianoKeyType type, Piano.PianoVoice voice, int group, int positionOfGroup, int noteIndex) {}
 
             @Override
             public void onKeyDown(int noteIndex, int velocity) {
@@ -131,15 +135,11 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
             public void onKeyUp(int noteIndex) {
                 soundbankPlayer.stopNote(noteIndex);
             }
-
         });
 
-        pianoView.setOnScrollChangeListener(new PianoView.OnScrollChangeListener() {
-            @Override
-            public void onScrollChanged(int leftWhiteKeyNum) {
-                overviewBar.setLeftWhiteKeyIndex(leftWhiteKeyNum);
-                overviewBar.updateLayout();
-            }
+        pianoView.setOnScrollChangeListener(leftWhiteKeyNum -> {
+            overviewBar.setLeftWhiteKeyIndex(leftWhiteKeyNum);
+            overviewBar.updateLayout();
         });
 
         View customNav = findViewById(R.id.custom_nav);
@@ -160,6 +160,7 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
                 this.midiProcessor.start(-1);
             }
         });
+
         customNav.findViewById(R.id.second_left_key).setOnClickListener((e) -> {
             if (this.midiStream == 0) {
                 Toast.makeText(MainActivity.this, "Select a Midi First", Toast.LENGTH_LONG).show();
@@ -168,13 +169,10 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
             midiProcessor.reset();
             midiStream = 0;
             sustainPedal.setImageResource(R.drawable.action_bar_pedal_up);
-
             sustainActive = false;
         });
 
-        openExplorerButton.setOnClickListener((e) -> {
-            openFileExplorer();
-        });
+        openExplorerButton.setOnClickListener(e -> openFileExplorer());
 
         toggleButton.setOnClickListener(v -> toggleSidebar());
     }
@@ -209,16 +207,11 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
                         View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         );
 
-        getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(
-                new View.OnSystemUiVisibilityChangeListener() {
-                    @Override
-                    public void onSystemUiVisibilityChange(int visibility) {
-                        if ((visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
-                            hideSystemUI();
-                        }
-                    }
-                }
-        );
+        getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(visibility -> {
+            if ((visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
+                hideSystemUI();
+            }
+        });
     }
 
     private String extractSoundFont(String assetName) {
@@ -240,7 +233,6 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
 
     private void adjustSidebarWidth() {
         int screenSize;
-
         int orientation = getResources().getConfiguration().orientation;
 
         if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
@@ -249,11 +241,7 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
             screenSize = getResources().getDisplayMetrics().heightPixels;
         }
 
-        int sidebarWidth = screenSize * 4 / 10;
-        if (sidebarWidth < 160) {
-            sidebarWidth = 160;
-        }
-
+        int sidebarWidth = Math.max(screenSize * 4 / 10, 160);
         ViewGroup.LayoutParams params = sidebar.getLayoutParams();
         params.width = sidebarWidth;
         sidebar.setLayoutParams(params);
@@ -261,7 +249,7 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
 
     public void toggleSidebar() {
         if (sidebar.getWidth() <= 0 || findViewById(R.id.main_content).getWidth() <= 0) {
-            sidebar.post(() -> toggleSidebar());
+            sidebar.post(this::toggleSidebar);
             return;
         }
 
@@ -279,17 +267,11 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
 
         sidebarAnimator.setDuration(200);
         sidebarAnimator.setInterpolator(new DecelerateInterpolator());
-        sidebarAnimator.addUpdateListener(animation -> {
-            float translationX = (float) animation.getAnimatedValue();
-            sidebar.setTranslationX(translationX);
-        });
+        sidebarAnimator.addUpdateListener(animation -> sidebar.setTranslationX((float) animation.getAnimatedValue()));
 
         contentAnimator.setDuration(200);
         contentAnimator.setInterpolator(new DecelerateInterpolator());
-        contentAnimator.addUpdateListener(animation -> {
-            float translationX = (float) animation.getAnimatedValue();
-            findViewById(R.id.main_content).setTranslationX(translationX);
-        });
+        contentAnimator.addUpdateListener(animation -> findViewById(R.id.main_content).setTranslationX((float) animation.getAnimatedValue()));
 
         sidebarAnimator.addListener(new AnimatorListenerAdapter() {
             @Override
@@ -325,7 +307,6 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
             overviewBar.updateLayout();
         }
     }
-
 
     private void openFileExplorer() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
@@ -411,35 +392,27 @@ public class MainActivity extends Activity implements CommonThings.OnCommonThing
         if (event instanceof Controller controller) {
             if (controller.getControllerType() == 64) {
                 sustainActive = controller.getValue() >= 64;
-
-                if (!sustainActive) {
-                    sustainPedal.setImageResource(R.drawable.action_bar_pedal_up);
-                } else {
-                    sustainPedal.setImageResource(R.drawable.action_bar_pedal_down);
-                }
+                mainHandler.post(() -> sustainPedal.setImageResource(sustainActive ? R.drawable.action_bar_pedal_down : R.drawable.action_bar_pedal_up));
             }
         }
+
         if (event instanceof NoteOn noteOn) {
             int noteIndex = noteOn._noteIndex;
             double durationMs = MidiUtil.TicksToMs(0.0, midiProcessor.getCurrentTicks(), getAllBpm(), this.midiFile.getResolution());
-            pianoView.touchKey(noteIndex + 21, noteOn.getVelocity(), (int) durationMs);
+            mainHandler.post(() -> pianoView.touchKey(noteIndex + 21, noteOn.getVelocity(), (int) durationMs));
         }
 
         if (event instanceof NoteOff noteOff) {
             int noteIndex = noteOff._noteIndex;
-            pianoView.releaseKey(noteIndex + 21);
+            mainHandler.post(() -> pianoView.releaseKey(noteIndex + 21));
         }
-
-    }
-
-
-    @Override
-    public void onStart(boolean active, int track) {
     }
 
     @Override
-    public void onStop(boolean active) {
-    }
+    public void onStart(boolean active, int track) {}
+
+    @Override
+    public void onStop(boolean active) {}
 
     private ArrayList<Tempo> getAllBpm() {
         ArrayList<Tempo> arrayList = new ArrayList<>();

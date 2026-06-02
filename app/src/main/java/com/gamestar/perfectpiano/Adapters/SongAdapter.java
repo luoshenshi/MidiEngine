@@ -17,9 +17,9 @@ import com.gamestar.perfectpiano.learn.SongItem;
 import java.util.ArrayList;
 
 public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> {
-    private ArrayList<SongItem> songList;
-    private Context context;
-    private OnItemClickListener listener;
+    private final ArrayList<SongItem> songList;
+    private final Context context;
+    private final OnItemClickListener listener;
 
     public interface OnItemClickListener {
         void onItemClick(String songName);
@@ -43,7 +43,6 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> {
         holder.songName.setText(song.getSongName() != null ? song.getSongName().split("-").length > 1 ? song.getSongName().split("-")[0] : song.getSongName() : "Unknown Song");
         holder.artistName.setText(song.getSongName() != null ? song.getSongName().split("-").length > 1 ? song.getSongName().split("-")[1] : "" : "");
 
-        // Load image using Glide
         try {
             Glide.with(context)
                     .load("file:///android_asset/" + song.getImagePath())

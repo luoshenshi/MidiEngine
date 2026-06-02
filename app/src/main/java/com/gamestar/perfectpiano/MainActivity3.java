@@ -24,10 +24,10 @@ import com.gamestar.perfectpiano.learn.LearnActivity;
 
 import i3.ImageAdapter;
 
-
 public class MainActivity3 extends AppCompatActivity implements AdapterView.OnItemClickListener {
 
-    private static final int[] MENU_ICONS = {R.drawable.nav_learn_icon,
+    private static final int[] MENU_ICONS = {
+            R.drawable.nav_learn_icon,
             R.drawable.nav_keyboard_icon,
             R.drawable.nav_mulitplayer_icon,
             R.drawable.nav_mulitplayer_connect,
@@ -35,9 +35,10 @@ public class MainActivity3 extends AppCompatActivity implements AdapterView.OnIt
             R.drawable.nav_filemanager_icon
     };
 
-    public static final int[] J = {1, 2, 8, 3, 9, 5};
+    public static final int[] NAVIGATION_ACTIONS = {1, 2, 8, 3, 9, 5};
 
-    private static final int[] MENU_TITLES = {R.string.nav_learn_play,
+    private static final int[] MENU_TITLES = {
+            R.string.nav_learn_play,
             R.string.nav_Piano,
             R.string.nav_multiplayer_game,
             R.string.nav_multiplayer_connect,
@@ -45,27 +46,29 @@ public class MainActivity3 extends AppCompatActivity implements AdapterView.OnIt
             R.string.nav_file_manager
     };
 
-    public static final int[] DRAWER_TITLES = {R.string.found_plugin,
+    public static final int[] DRAWER_TITLES = {
+            R.string.found_plugin,
             R.string.midi_device_manager_title,
             R.string.nav_explore,
             R.string.nav_menu_settings,
             R.string.menu_about
     };
-    public static final int[] DRAWER_ICONS = {R.drawable.nav_menu_plugin,
+
+    public static final int[] DRAWER_ICONS = {
+            R.drawable.nav_menu_plugin,
             R.drawable.nav_device_manager,
             R.drawable.nav_sns,
             R.drawable.nav_settings,
             R.drawable.nav_menu_help
     };
 
-    public static final int[] T = {2, 1, 13, 9, 10};
+    public static final int[] EXTRA_ACTIONS = {2, 1, 13, 9, 10};
 
     private DrawerLayout drawerLayout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.navigation_vertical_layout);
         refreshViews(getResources().getConfiguration());
     }
 
@@ -79,7 +82,7 @@ public class MainActivity3 extends AppCompatActivity implements AdapterView.OnIt
             ListView listView = findViewById(R.id.lv_left_menu);
             FrameLayout frameLayout = (FrameLayout) LayoutInflater.from(this).inflate(R.layout.nav_menu_header_layout, null);
             listView.addHeaderView(frameLayout);
-            listView.setAdapter(new f());
+            listView.setAdapter(new DrawerMenuAdapter());
             ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close);
             drawerLayout.addDrawerListener(toggle);
             toggle.syncState();
@@ -131,99 +134,104 @@ public class MainActivity3 extends AppCompatActivity implements AdapterView.OnIt
         galleryFlow.setAdapter(galleryAdapter);
         galleryFlow.setSelection(initialSelection);
         galleryFlow.setOnItemClickListener(this);
-
     }
 
     private void initVertLayout() {
         NavigationVerticalGrideView navigationVerticalGrideView = findViewById(R.id.vertical_gridview);
         navigationVerticalGrideView.setResIdArray(MENU_TITLES, MENU_ICONS);
-        navigationVerticalGrideView.setSelectListener(new NavigationVerticalGrideView.OnItemClickListener() {
-            @Override
-            public void onItemClick(int position) {
-                int action = MainActivity3.J[position % MENU_ICONS.length];
-                handleNavigation(action);
-            }
+        navigationVerticalGrideView.setSelectListener(position -> {
+            int action = NAVIGATION_ACTIONS[position % MENU_ICONS.length];
+            handleNavigation(action);
         });
     }
 
     @Override
     public void onItemClick(AdapterView<?> parent, android.view.View view, int position, long id) {
-        // Handle navigation based on the item clicked.
-        // In your original file, the click handling was based on f9963i (action IDs)
-        // For example:
-        int action = MainActivity3.J[position % MENU_ICONS.length];
+        int action = NAVIGATION_ACTIONS[position % MENU_ICONS.length];
         handleNavigation(action);
-        drawerLayout.closeDrawers();
+        if (drawerLayout != null) {
+            drawerLayout.closeDrawers();
+        }
     }
 
     void handleNavigation(int action) {
         switch (action) {
             case 1:
-                // Navigate to Learn Play
                 startActivity(new Intent(MainActivity3.this, LearnActivity.class));
                 break;
             case 2:
-                // Navigate to Keyboard
                 startActivity(new Intent(MainActivity3.this, MainActivity.class));
                 break;
             case 3:
-                // Navigate to Multiplayer Game
+                // Multiplayer Game
                 break;
             case 5:
-                // Navigate to File Manager
+                // File Manager
                 break;
             case 8:
-                // Navigate to Piano Zone
+                // Piano Zone
                 break;
             case 9:
-                // Handle Multiplayer Connect or similar action
+                // Multiplayer Connect
                 break;
             default:
                 break;
         }
     }
 
-    public class f extends BaseAdapter {
-        public f() {
-        }
+    public class DrawerMenuAdapter extends BaseAdapter {
 
-        @Override // android.widget.Adapter
+        @Override
         public final int getCount() {
             return DRAWER_ICONS.length;
         }
 
-        @Override // android.widget.Adapter
-        public final Object getItem(int i10) {
-            return i10;
+        @Override
+        public final Object getItem(int position) {
+            return position;
         }
 
-        @Override // android.widget.Adapter
-        public final long getItemId(int i10) {
-            return i10;
+        @Override
+        public final long getItemId(int position) {
+            return position;
         }
 
-        @Override // android.widget.Adapter
-        public final View getView(int i10, View view, ViewGroup viewGroup) {
-            LinearLayout linearLayout = (LinearLayout) view;
-            MainActivity3 mainActivity3 = MainActivity3.this;
-            if (linearLayout == null) {
-                linearLayout = (LinearLayout) LayoutInflater.from(mainActivity3).inflate(R.layout.menu_item_view, (ViewGroup) null);
-            }
-            ImageView imageView = linearLayout.findViewById(R.id.item_icon);
-            TextView textView = linearLayout.findViewById(R.id.item_title);
-            int[] iArr = DRAWER_TITLES;
-            int[] iArr2 = DRAWER_ICONS;
-            if (iArr2 != null && iArr2.length == iArr.length) {
-                imageView.setImageResource(iArr2[i10]);
+        @Override
+        public final View getView(int position, View convertView, ViewGroup parent) {
+            ViewHolder holder;
+            if (convertView == null) {
+                convertView = LayoutInflater.from(MainActivity3.this).inflate(R.layout.menu_item_view, parent, false);
+                holder = new ViewHolder();
+                holder.icon = convertView.findViewById(R.id.item_icon);
+                holder.title = convertView.findViewById(R.id.item_title);
+                holder.redPoint = convertView.findViewById(R.id.item_red_point);
+                convertView.setTag(holder);
             } else {
-                imageView.setVisibility(View.GONE);
+                holder = (ViewHolder) convertView.getTag();
             }
-            textView.setText(iArr[i10]);
-            if (i10 == 2) {
-                ImageView imageView2 = linearLayout.findViewById(R.id.item_red_point);
-                imageView2.setVisibility(View.VISIBLE);
+
+            if (DRAWER_ICONS != null && DRAWER_ICONS.length == DRAWER_TITLES.length) {
+                holder.icon.setImageResource(DRAWER_ICONS[position]);
+                holder.icon.setVisibility(View.VISIBLE);
+            } else {
+                holder.icon.setVisibility(View.GONE);
             }
-            return linearLayout;
+
+            holder.title.setText(DRAWER_TITLES[position]);
+
+            if (position == 2 && holder.redPoint != null) {
+                holder.redPoint.setVisibility(View.VISIBLE);
+            } else if (holder.redPoint != null) {
+                holder.redPoint.setVisibility(View.GONE);
+            }
+
+            return convertView;
+        }
+
+        private class ViewHolder {
+            ImageView icon;
+            TextView title;
+            ImageView redPoint;
         }
     }
 }

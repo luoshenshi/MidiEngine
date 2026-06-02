@@ -7,8 +7,8 @@ import com.gamestar.opengl.components.Node;
 public class TranslateAction extends Action {
     private float mLastTranslateX;
     private float mLastTranslateY;
-    private float mTranslateX;
-    private float mTranslateY;
+    private final float mTranslateX;
+    private final float mTranslateY;
 
     public TranslateAction(float f7, float f10) {
         this.mTranslateX = f7;

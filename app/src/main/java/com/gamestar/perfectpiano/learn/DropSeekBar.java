@@ -23,7 +23,9 @@ public final class DropSeekBar extends DropProgressBar {
     /* Interface for handling seek bar interactions */
     public interface SeekBarListener {
         void onSeekStarted(double progress);
+
         void onSeeking(double progress);
+
         void onSeekEnded(double progress);
     }
 
@@ -48,13 +50,13 @@ public final class DropSeekBar extends DropProgressBar {
     }
 
     @Override
-    public final void addToParent(Node parent) {
+    public void addToParent(Node parent) {
         super.addToParent(parent);
         parent.addChild(this.seekHandle);
     }
 
     @Override
-    public final boolean handleTouchEvent(MotionEvent event) {
+    public boolean handleTouchEvent(MotionEvent event) {
         float x = event.getX();
         float y = event.getY();
         int action = event.getAction();

@@ -77,11 +77,6 @@ public abstract class Key {
     /* renamed from: h, reason: collision with root package name */
     public int keyLabelIndex = 0;
 
-    /**
-     * Constructor for a piano key.
-     *
-     * @param midiNoteIndex The MIDI note number of the key.
-     */
     public Key(int midiNoteIndex) {
         this.midiNoteIndex = midiNoteIndex;
 
@@ -111,26 +106,9 @@ public abstract class Key {
         this.textPaint.setTypeface(Typeface.DEFAULT);
     }
 
-    /**
-     * Resets the key state (deactivates it).
-     */
     public final void resetKeyState() {
         this.isPressed = false;
         this.touchPointerId = -1;
         this.isActive = false;
     }
-
-    /**
-     * Abstract method for drawing the key.
-     * Subclasses should override this method to implement specific drawing logic.
-     *
-     * @param canvas      The canvas on which to draw the key.
-     * @param scaleFactor The scaling factor for rendering.
-     * @param xOffset     The horizontal offset.
-     * @param yOffset     The vertical offset.
-     */
-    public void drawKey(Canvas canvas, float scaleFactor, int xOffset, int yOffset) {
-        // This method should be implemented in subclasses.
-    }
-
 }

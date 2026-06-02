@@ -6,8 +6,8 @@ import com.gamestar.opengl.components.Node;
 /* loaded from: classes.dex */
 public class AlphaAction extends Action {
     private float mDurAlpha;
-    private float mEndAlpha;
-    private float mStartAlpha;
+    private final float mEndAlpha;
+    private final float mStartAlpha;
 
     public AlphaAction(float f7, float f10) {
         this.mStartAlpha = f7;

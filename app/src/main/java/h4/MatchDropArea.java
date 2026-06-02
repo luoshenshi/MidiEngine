@@ -160,7 +160,7 @@ public final class MatchDropArea extends DropScene {
     }
 
 
-    public final void C() {
+    public void C() {
         Handler handler = this.handler;
         if (handler != null) {
             Message obtainMessage = handler.obtainMessage(3);
@@ -171,7 +171,7 @@ public final class MatchDropArea extends DropScene {
     }
 
     @Override // com.gamestar.perfectpiano.learn.f
-    public final void seekTo(long j2) {
+    public void seekTo(long j2) {
         DropProgressBar dropProgressBarVar = this.dropProgressBar;
         if (dropProgressBarVar != null) {
             dropProgressBarVar.maxProgress = j2;
@@ -181,7 +181,7 @@ public final class MatchDropArea extends DropScene {
         this.currentPlayTime = 0.0d;
         if (!this.isInteractiveMode) {
             Score scoreVar = this.T;
-            scoreVar.b = scoreVar.f29523a + 0;
+            scoreVar.b = scoreVar.f29523a;
             this.U = 0;
         }
         C();
@@ -194,21 +194,21 @@ public final class MatchDropArea extends DropScene {
 
 
     @Override
-    public final boolean onNotePlayed(LearnNote learnNote) {
+    public boolean onNotePlayed(LearnNote learnNote) {
         int noteIndex = learnNote.noteIndex;
         midiQueue.poll(); // Polling queue
 
         KeyBoardsInterface keyboard = keyBoardsInterface;
         if (keyboard != null) {
             if (B0) {
-                ((KeyBoards) keyboard).p(learnNote.noteEvent);
+                ((KeyBoards) keyboard).handleChannelEvent(learnNote.noteEvent);
                 return true;
             }
 
             int mappedIndex = ((KeyBoards) keyboard).getScrollDirection(noteIndex);
             if (!f28230z0) {
                 if (mappedIndex != 0) {
-                    ((KeyBoards) keyboard).p(learnNote.noteEvent);
+                    ((KeyBoards) keyboard).handleChannelEvent(learnNote.noteEvent);
                     return true;
                 }
             } else {
@@ -241,7 +241,7 @@ public final class MatchDropArea extends DropScene {
 
 
     @Override // com.gamestar.perfectpiano.learn.w.a
-    public final void onMissedNote(int noteIndex, int intensity) {
+    public void onMissedNote(int noteIndex, int intensity) {
         if (!this.B0 && ((KeyBoards) this.keyBoardsInterface).getScrollDirection(noteIndex) == 0) {
             boolean z10 = this.f28225u0;
             int[] iArr = J0;
@@ -282,7 +282,7 @@ public final class MatchDropArea extends DropScene {
             int i13 = scoreVar.b;
             int i14 = scoreVar.f29523a;
             if (i13 - i14 < 0) {
-                scoreVar.b = 0 + i14;
+                scoreVar.b = i14;
             }
             C();
             if (!this.notesChannels.isEmpty()) {
@@ -312,7 +312,7 @@ public final class MatchDropArea extends DropScene {
     }
 
     @Override // com.gamestar.perfectpiano.learn.h, com.gamestar.opengl.components.Scene
-    public final void updateScene(float f7) {
+    public void updateScene(float f7) {
         recalculateSceneLayout();
         if (this.isMidiInputCleared) {
             return;
@@ -321,7 +321,7 @@ public final class MatchDropArea extends DropScene {
     }
 
     @Override // com.gamestar.perfectpiano.learn.h, com.gamestar.perfectpiano.learn.w.a
-    public final void spawnParticleEffect(int effectType, float x, int mode, int intensity) {
+    public void spawnParticleEffect(int effectType, float x, int mode, int intensity) {
         super.spawnParticleEffect(effectType, x, mode, intensity);
         if (intensity == 0) {
             return;
@@ -380,7 +380,7 @@ public final class MatchDropArea extends DropScene {
     }
 
     @Override // com.gamestar.perfectpiano.learn.h, com.gamestar.perfectpiano.learn.f
-    public final void release() {
+    public void release() {
         super.release();
         Handler handler = this.handler;
         if (handler != null) {
@@ -416,22 +416,22 @@ public final class MatchDropArea extends DropScene {
     }
 
     @Override // com.gamestar.perfectpiano.learn.h
-    public final DropProgressBar createProgressBar() {
+    public DropProgressBar createProgressBar() {
         return new DropProgressBar(this.context);
     }
 
     @Override // com.gamestar.perfectpiano.learn.h
-    public final boolean shouldEnableSurfaceRendering() {
+    public boolean shouldEnableSurfaceRendering() {
         return false;
     }
 
     @Override // com.gamestar.perfectpiano.learn.h
-    public final boolean shouldAutoScrollNotes() {
+    public boolean shouldAutoScrollNotes() {
         return this.f28230z0;
     }
 
     @Override // com.gamestar.perfectpiano.learn.h
-    public final void setupSceneDefaults() {
+    public void setupSceneDefaults() {
     }
 
     /* compiled from: MatchDropArea.java */

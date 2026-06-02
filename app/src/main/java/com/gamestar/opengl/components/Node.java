@@ -3,9 +3,11 @@ package com.gamestar.opengl.components;
 import android.content.res.Resources;
 import android.util.Log;
 import android.util.SparseArray;
+
 import com.gamestar.opengl.GLPoint;
 import com.gamestar.opengl.GLRect;
 import com.gamestar.opengl.action.IAction;
+
 import javax.microedition.khronos.opengles.GL10;
 
 /* loaded from: classes.dex */
@@ -15,7 +17,7 @@ public class Node {
     public static final int INVALID_ID = -1;
     private IAction mAction;
     float mAlpha;
-    private SparseArray<Node> mChildMap;
+    private final SparseArray<Node> mChildMap;
     private Node[] mChildren;
     private int mChildrenCount;
     boolean mHidden;
@@ -196,10 +198,7 @@ public class Node {
     }
 
     public boolean isFinishedAction() {
-        if (this.mAction == null) {
-            return true;
-        }
-        return false;
+        return this.mAction == null;
     }
 
     public boolean isHidden() {
@@ -258,7 +257,7 @@ public class Node {
         float newY = y + (this.mRatioY * height);
         float newWidth = 0;
         float newHeight = 0;
-    
+
         switch (this.mLayoutType) {
             case MATCH_WIDTH:
                 newWidth = this.mRatioWidth * width;
@@ -281,10 +280,10 @@ public class Node {
                 newHeight = 0;
                 break;
         }
-    
+
         this.mOriginRect.setRect(newX, newY, newWidth, newHeight);
         this.updateRect();
-    
+
         for (int i = 0; i < this.mChildrenCount; i++) {
             Node child = this.mChildren[i];
             if (child != null) {
@@ -292,7 +291,7 @@ public class Node {
             }
         }
     }
-    
+
 
     public void onSurfaceCreate(GL10 gl10, Resources resources) {
         int i10 = this.mChildrenCount;

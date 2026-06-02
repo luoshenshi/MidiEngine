@@ -37,7 +37,8 @@ import w3.LearnNoteHelper;
 import w3.NotesManager;
 
 public abstract class DropScene extends Scene implements DropAreaInterface, KeyBoardsInterface.KeyPressListener, NotesChannel.NoteEventListener {
-    public static final int[] particleEffectSizes = {2, 4, 6};
+    public static final int[] PARTICLE_EFFECT_SIZES = {2, 4, 6};
+
     public final LinkedList<ParticleNode> particleEffects;
     public final boolean isSpecialEffectEnabled;
     public final LinkedList<LineNode> fallingNoteLines;
@@ -53,62 +54,46 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
     public float currentScrollOffset;
 
     public final Context context;
-
     public GameSurfaceView gameSurfaceView;
     public Handler handler;
-
     public final LearnNoteHelper learnNoteHelper;
-
     public KeyBoardsInterface keyBoardsInterface;
 
     public Node rootNode;
-
     public LineNode horizontalLine;
-
     public DropProgressBar dropProgressBar;
 
     public float keysForLearningMode;
-
     public float keyWidth;
     public float currentScrollX;
-
     public float playbackSpeed;
 
     public boolean isPlaybackStopped = false;
-
     public boolean isAutoScrollEnabled = false;
-
     public float scrollStep = 3.0f;
-
     public boolean isKeyBeingPressed = false;
 
     public Marker.Position markerPosition = Marker.Position.NONE;
 
     public double loopStartTime = 0.0d;
-
     public double loopEndTime = 0.0d;
     public double currentPlayTime = 0.0d;
     public PlayMode playMode = PlayMode.BOTH;
+
     public final Handler mainHandler = new Handler(new DropSceneHandler());
+
     public boolean isPaused = false;
     public boolean isResumed = false;
-
     public boolean isMidiInputCleared = false;
     public boolean needsRecalculation = false;
 
     public final ArrayList<NotesChannel> notesChannels = new ArrayList<>(88);
-
     public final LinkedBlockingQueue<Integer> midiQueue = new LinkedBlockingQueue<>();
-
     public final LinkedList<LearnNote> activeNotes = new LinkedList<>();
 
-    public final boolean isSurfaceInitialized = shouldEnableSurfaceRendering();
+    public final boolean isSurfaceInitialized;
 
     public class DropSceneHandler implements Handler.Callback {
-
-        public DropSceneHandler() {
-        }
-
         @Override
         public boolean handleMessage(Message message) {
             int messageType = message.what;
@@ -156,30 +141,26 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
         this.isInteractiveMode = isInteractiveMode;
         this.pianoView = pianoView;
 
-        // Initialize GameSurfaceView and SurfaceProxy
+        this.isSurfaceInitialized = shouldEnableSurfaceRendering();
+
         this.gameSurfaceView = new GameSurfaceView(context);
         SurfaceProxy surfaceProxy = new SurfaceProxy(context);
         this.gameSurfaceView.setProxy(surfaceProxy);
         surfaceProxy.pushScene(this);
 
-        // Setup initial scene properties
         setupSceneDefaults();
 
-        // Initialize queues and lists
         this.lineQueue = new LinkedBlockingQueue<>(1);
         this.fallingNoteLines = new LinkedList<>();
         this.assistLines = new ArrayList<>();
 
-        // Load preferences
         this.isMidiProcessingEnabled = Prefs.isMenuAssistLineVisible(context);
         this.keysForLearningMode = Prefs.getKeysNumberForLearningMode(context);
 
-        // Initialize root node
         this.rootNode = new Node(0.0f, 0.0f, 1.0f, 1.0f);
         this.rootNode.setAnchorPoint(0.0f, 0.0f);
         addChild(this.rootNode);
 
-        // Create progress bar (only in non-interactive mode)
         if (!isInteractiveMode) {
             DropProgressBar progressBar = createProgressBar();
             this.dropProgressBar = progressBar;
@@ -187,7 +168,6 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             this.dropProgressBar.setProgress(0.0d);
         }
 
-        // Create assist lines
         for (int i = 0; i < 8; i++) {
             float xPosition = ((i * 7) + 2) * 0.01923077f;
             LineNode assistLine = new LineNode(xPosition, 0.0f, xPosition, 1.0f);
@@ -197,7 +177,6 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             this.assistLines.add(assistLine);
         }
 
-        // Initialize note channels
         ArrayList<NotesChannel> whiteKeyChannels = new ArrayList<>();
         ArrayList<NotesChannel> blackKeyChannels = new ArrayList<>();
 
@@ -213,7 +192,6 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             }
         }
 
-        // Add note channels to the scene
         for (NotesChannel whiteKey : whiteKeyChannels) {
             this.rootNode.addChild(whiteKey);
         }
@@ -221,13 +199,11 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             this.rootNode.addChild(blackKey);
         }
 
-        // Initialize horizontal line indicator
         this.horizontalLine = new LineNode(0.0f, 0.0f, 1.0f, 0.0f);
         this.horizontalLine.setColor(1598441030);
         this.horizontalLine.setHidden(this.isSurfaceInitialized);
         addChild(this.horizontalLine);
 
-        // Initialize special effects
         this.particleEffects = new LinkedList<>();
         this.isSpecialEffectEnabled = false;
     }
@@ -237,19 +213,15 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             return;
         }
 
-        // Check if recording is enabled
         if (this.learnNoteHelper.isRecordingEnabled()) {
             boolean isValidNote = noteIndex < 88;
             int noteDuration = isValidNote ? 100 : 120;
 
-            // Get the recording track
             MulTracksRecordOut.RecordTrack recordTrack = this.keyBoardsInterface.getRecordTrack();
 
             if (recordTrack == null) {
-                // If no track is available, send directly to the record output
                 this.learnNoteHelper.getRecordOutput().sendNoteEvent(noteIndex, velocity, noteDuration, 1);
             } else {
-                // Add the note event to the recording track
                 recordTrack.addNoteEvent(new NoteEvent(0L, velocity, 1, noteIndex + 21, noteDuration));
             }
         }
@@ -261,45 +233,26 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
         }
 
         this.needsRecalculation = false;
-
-        // Calculate key width based on visible keys
         float sceneWidth = getRect().getWidth();
         float visibleKeys = CommonThings.VISIBLE_KEYS;
         this.keyWidth = sceneWidth / visibleKeys;
-
-        // Adjust root node scale
         this.rootNode.setScaleX(52.0f / visibleKeys);
 
-        // Recalculate maximum scroll limit
         float totalPianoWidth = 52 * this.keyWidth;
         this.currentScrollX = Math.max(0, Math.min(this.currentScrollX, totalPianoWidth - sceneWidth));
-
-        // Update root node translation
         this.rootNode.setTranslateX(-this.currentScrollX);
-
-        // Notify handler to refresh UI
         this.mainHandler.sendEmptyMessage(103);
 
-        // Determine effect scaling factor
         float effectFactor = this.isSpecialEffectEnabled ? 0.4f : 0.3f;
         float effectOffset = this.keyWidth * effectFactor;
-
-        // Calculate note hit positions
         float noteHitStartY = getRect().getHeight() - effectOffset;
         float noteHitEndY = getRect().getHeight() + effectOffset;
 
-        // Update note hit positions and UI elements
         this.horizontalLine.setY(noteHitStartY);
         NotesChannel.noteHitStartY = noteHitStartY;
         NotesChannel.noteHitEndY = noteHitEndY;
-
-        // Ensure root node translation is set correctly (redundant but ensures consistency)
         this.rootNode.setTranslateX(-this.currentScrollX);
-
-        // Notify handler again to refresh the UI
         this.mainHandler.sendEmptyMessage(103);
-
-        // Reinitialize scene settings
         initializeScene();
     }
 
@@ -310,11 +263,7 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
         }
         LineNode lineNode = new LineNode(0.0f, 0.0f, 1.0f, 0.0f);
         lineNode.setColor(1060582966);
-        try {
-            this.lineQueue.put(lineNode);
-        } catch (InterruptedException e) {
-            Log.e("CATCH", "a: " + e.getLocalizedMessage());
-        }
+        this.lineQueue.offer(lineNode); // Switched to non-blocking offer inside UI flow
     }
 
     @Override
@@ -327,7 +276,6 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
         this.currentScrollX = scaleX;
         this.keysForLearningMode = scaleY;
         this.needsRecalculation = true;
-
         recalculateSceneLayout();
     }
 
@@ -340,18 +288,14 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
         SpriteNode greenHighlight = notesChannel.greenHighlight;
 
         try {
-            // Hide both highlights initially
             greenHighlight.setHidden(true);
             yellowHighlight.setHidden(true);
-
-            // Update key press state
             notesChannel.isNotePressed = isPressed;
-            boolean isDebugMode = NotesChannel.isDebugMode;
+
             ArrayList<LearnNote> pendingNotes = notesChannel.pendingNotes;
 
-            if (isDebugMode) {
+            if (NotesChannel.isDebugMode) {
                 if (isPressed) {
-                    // Process pending notes in debug mode
                     for (LearnNote pendingNote : pendingNotes) {
                         if (pendingNote.isPressable && !pendingNote.isAlreadyPlayed) {
                             pendingNote.isAlreadyPlayed = true;
@@ -367,23 +311,19 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             }
 
             if (isPressed) {
-                // Process pending notes in normal mode
                 for (LearnNote pendingNote : pendingNotes) {
                     if (pendingNote.isPressable && !pendingNote.isAlreadyPlayed) {
                         pendingNote.isAlreadyPlayed = true;
                         notesChannel.notifyNoteMissed(pendingNote.hitAccuracy);
 
-                        // Spawn particle effect if the hit accuracy is valid
                         if (pendingNote.hitAccuracy >= 1 && pendingNote.hitAccuracy <= 3 && notesChannel.noteListener != null) {
                             float effectX = (notesChannel.getRect().getSize().width / 2.0f) + notesChannel.getRect().getLeft();
                             notesChannel.noteListener.spawnParticleEffect(pendingNote.hitAccuracy, effectX, pendingNote.handType, pendingNote.extraData);
                         }
-
                         greenHighlight.setHidden(false);
                         return;
                     }
                 }
-                // No matching note found, register as a miss
                 notesChannel.notifyNoteMissed(4);
                 yellowHighlight.setHidden(false);
             }
@@ -404,22 +344,17 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
 
     @Override
     public final void changePlayMode(PlayMode playMode) {
-        for (NotesChannel NotesChannel : this.notesChannels) {
-            NotesChannel.playMode = playMode;
+        for (NotesChannel channel : this.notesChannels) {
+            channel.playMode = playMode;
         }
         this.playMode = playMode;
     }
 
     @Override
     public final void toggleMidiProcessing(boolean enableProcessing) {
-        // Avoid redundant updates
-        if (enableProcessing == this.isMidiProcessingEnabled) {
-            return;
-        }
+        if (enableProcessing == this.isMidiProcessingEnabled) return;
 
         this.isMidiProcessingEnabled = enableProcessing;
-
-        // Show or hide assist lines based on processing state
         for (LineNode assistLine : this.assistLines) {
             assistLine.setHidden(!enableProcessing);
         }
@@ -431,7 +366,7 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
         int positionIndex = position.ordinal();
 
         switch (positionIndex) {
-            case 0: // Start position
+            case 0:
                 long earliestTick = Long.MAX_VALUE;
                 for (NotesChannel channel : this.notesChannels) {
                     ArrayList<LearnNote> activeNotes = channel.activeNotes;
@@ -444,41 +379,37 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
                 double calculatedLoopStart = (earliestTick == Long.MAX_VALUE) ? this.currentPlayTime : earliestTick;
                 this.loopStartTime = calculatedLoopStart;
 
-                DropProgressBar progressBar = this.dropProgressBar;
-                if (progressBar != null) {
-                    progressBar.startOffset = calculatedLoopStart;
+                if (this.dropProgressBar != null) {
+                    this.dropProgressBar.startOffset = calculatedLoopStart;
                 }
                 break;
 
-            case 1: // End position
+            case 1:
                 this.loopEndTime = this.currentPlayTime;
                 break;
 
-            case 2: // Reset loop start
+            case 2:
                 this.loopStartTime = 0.0d;
                 break;
         }
 
-        DropProgressBar progressBar = this.dropProgressBar;
-        if (progressBar != null && progressBar.maxProgress != 0.0d && progressBar.currentMarkerPosition != position) {
-            progressBar.currentMarkerPosition = position;
-            RectNode loopStartMarker = progressBar.loopStartMarker;
-            RectNode loopEndMarker = progressBar.loopEndMarker;
+        if (this.dropProgressBar != null && this.dropProgressBar.maxProgress != 0.0d && this.dropProgressBar.currentMarkerPosition != position) {
+            this.dropProgressBar.currentMarkerPosition = position;
+            RectNode loopStartMarker = this.dropProgressBar.loopStartMarker;
+            RectNode loopEndMarker = this.dropProgressBar.loopEndMarker;
 
             switch (positionIndex) {
-                case 0: // Start marker
+                case 0:
                     loopStartMarker.setHidden(false);
-                    loopStartMarker.setX((float) ((progressBar.startOffset / progressBar.maxProgress) * progressBar.progressBarWidth));
+                    loopStartMarker.setX((float) ((this.dropProgressBar.startOffset / this.dropProgressBar.maxProgress) * this.dropProgressBar.progressBarWidth));
                     loopStartMarker.setWidth(0.0f);
                     break;
-
-                case 1: // End marker
+                case 1:
                     loopEndMarker.setHidden(false);
-                    loopEndMarker.setX((float) ((progressBar.startOffset / progressBar.maxProgress) * progressBar.progressBarWidth));
+                    loopEndMarker.setX((float) ((this.dropProgressBar.startOffset / this.dropProgressBar.maxProgress) * this.dropProgressBar.progressBarWidth));
                     loopEndMarker.setWidth(0.0f);
                     break;
-
-                case 2: // Reset markers
+                case 2:
                     loopStartMarker.setHidden(false);
                     loopStartMarker.setWidth(0.0f);
                     loopEndMarker.setHidden(false);
@@ -489,15 +420,14 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
     }
 
     @Override
-    public final void adjustPlaybackSpeed(float f7) {
-        this.playbackSpeed = f7;
+    public final void adjustPlaybackSpeed(float speed) {
+        this.playbackSpeed = speed;
     }
 
     @Override
     public final void startPlayback() {
-        KeyBoardsInterface keyBoardsInterface = this.keyBoardsInterface;
-        if (keyBoardsInterface != null) {
-            keyBoardsInterface.setOnPressKeyListener(null);
+        if (this.keyBoardsInterface != null) {
+            this.keyBoardsInterface.setOnPressKeyListener(null);
             this.keyBoardsInterface = null;
         }
     }
@@ -505,35 +435,28 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
     @Override
     public final void onTouch(MotionEvent motionEvent) {
         if (!this.isInteractiveMode) {
-            DropProgressBar dropProgressBar = this.dropProgressBar;
-            if (dropProgressBar == null || !dropProgressBar.handleTouchEvent(motionEvent)) {
+            if (this.dropProgressBar == null || !this.dropProgressBar.handleTouchEvent(motionEvent)) {
                 int action = motionEvent.getAction();
                 float currentX = motionEvent.getX();
 
                 switch (action) {
                     case MotionEvent.ACTION_DOWN:
-                        this.initialScrollPosition = this.currentScrollX;  // Store initial position
-                        this.lastTouchX = currentX;  // Store touch start position
+                        this.initialScrollPosition = this.currentScrollX;
+                        this.lastTouchX = currentX;
                         break;
-
                     case MotionEvent.ACTION_MOVE:
                         float deltaX = currentX - this.lastTouchX;
-                        this.currentScrollX = this.initialScrollPosition - deltaX;  // Apply scroll change
+                        this.currentScrollX = this.initialScrollPosition - deltaX;
 
-                        // Ensure q stays within valid limits
                         float maxScroll = 52 * this.keyWidth - getRect().getWidth();
                         this.currentScrollX = Math.max(0, Math.min(this.currentScrollX, maxScroll));
 
-                        // Scroll DropScene (falling notes)
                         this.rootNode.setTranslateX(-this.currentScrollX);
-                        this.mainHandler.sendEmptyMessage(103);  // Refresh note visibility
+                        this.mainHandler.sendEmptyMessage(103);
 
-                        // Scroll PianoView along with DropScene
                         float scrollProgress = (this.currentScrollX / maxScroll) * 100f;
                         pianoView.scroll(scrollProgress);
                         break;
-
-
                     case MotionEvent.ACTION_UP:
                         this.lastTouchX = 0;
                         break;
@@ -544,14 +467,6 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
 
     @Override
     public void updateScene(float deltaTime) {
-        boolean noteProcessed;
-        boolean noteHittable;
-        boolean notePlayable;
-        NotesChannel.NoteEventListener noteEventListener;
-        LinkedList<LearnNote> activeNotesQueue;
-        LearnNote lastNote;
-        NotesChannel notesChannel;
-
         float sceneHeight = getRect().getHeight();
         float scrollOffset = (sceneHeight * deltaTime) / this.playbackSpeed;
 
@@ -581,18 +496,15 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             this.fallingNoteLines.poll();
         }
 
-        boolean hasUpdatedNotes = false;
-        LearnNoteHelper learnNoteHelper = this.learnNoteHelper;
-
         if (this.markerPosition == Marker.Position.END_B && this.currentPlayTime >= this.loopEndTime) {
             for (NotesChannel channel : this.notesChannels) {
                 channel.clearNotes();
             }
             clearFallingNoteLines();
-            learnNoteHelper.jumpToTime(this.loopStartTime);
+            this.learnNoteHelper.jumpToTime(this.loopStartTime);
         }
 
-        double currentTicks = learnNoteHelper.getCurrentTicks();
+        double currentTicks = this.learnNoteHelper.getCurrentTicks();
         this.currentPlayTime = currentTicks;
 
         if (this.dropProgressBar != null) {
@@ -607,23 +519,20 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             for (NotesChannel channel : this.notesChannels) {
                 channel.processNextNote();
                 float channelHeight = channel.getRect().getHeight();
-                ArrayList<LearnNote> activeNotes = channel.activeNotes;
-                int noteCount = activeNotes.size();
-                ArrayList<LearnNote> pendingNotes = channel.pendingNotes;
-                pendingNotes.clear();
+                ArrayList<LearnNote> activeNotesLocal = channel.activeNotes;
+                int noteCount = activeNotesLocal.size();
+                ArrayList<LearnNote> pendingNotesLocal = channel.pendingNotes;
+                pendingNotesLocal.clear();
 
                 boolean needsUpdate = false;
                 for (int i = noteCount - 1; i >= 0; i--) {
-                    LearnNote note = activeNotes.get(i);
+                    if (i >= activeNotesLocal.size()) continue; // Safety boundary check
 
-                    if (note.isProcessed) {
-                        continue;
-                    }
+                    LearnNote note = activeNotesLocal.get(i);
+                    if (note.isProcessed) continue;
 
-                    boolean isPressable = note.isPressable;
                     boolean isValidHand = note.handType == 0 || note.handType == 1 || note.handType == 3;
-
-                    if (isValidHand && isPressable) {
+                    if (isValidHand && note.isPressable) {
                         note.setProcessed(false);
                         needsUpdate = true;
                     } else {
@@ -638,25 +547,23 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
                     }
 
                     float noteY = noteRect.getY();
-                    noteHittable = isPressable && noteY > NotesChannel.noteHitStartY && noteY < NotesChannel.noteHitEndY;
-                    note.isNoteHittable = noteHittable;
+                    note.isNoteHittable = note.isPressable && noteY > NotesChannel.noteHitStartY && noteY < NotesChannel.noteHitEndY;
 
                     if (NotesChannel.isDebugMode) {
                         FrameAnimationNode hitAnimation = channel.hitAnimation;
                         if (noteY >= channelHeight) {
-                            if (isPressable && channel.isNotePressed) {
+                            if (note.isPressable && channel.isNotePressed) {
                                 hitAnimation.setHidden(false);
                             }
-                            noteEventListener = channel.noteListener;
-                            if (noteEventListener != null && !note.isAlreadyPlayed && noteEventListener.onNotePlayed(note)) {
+                            if (channel.noteListener != null && !note.isAlreadyPlayed && channel.noteListener.onNotePlayed(note)) {
                                 note.isAlreadyPlayed = true;
                             }
-                            if (!isPressable) {
+                            if (!note.isPressable) {
                                 channel.removeNote(i);
                             }
                         }
                         if (noteRect.getTop() > channelHeight) {
-                            if (isPressable && !note.isAlreadyPlayed) {
+                            if (note.isPressable && !note.isAlreadyPlayed) {
                                 note.hitAccuracy = 0;
                                 channel.notifyNoteMissed(0);
                             }
@@ -664,13 +571,10 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
                             hitAnimation.setHidden(true);
                         }
                     } else {
-                        float hitZoneHeight = channelHeight - NotesChannel.noteHitStartY;
-                        float perfectHitRange = hitZoneHeight / 3.0f;
+                        float perfectHitRange = (channelHeight - NotesChannel.noteHitStartY) / 3.0f;
 
-                        if (noteHittable) {
-                            if (noteY < NotesChannel.noteHitStartY + perfectHitRange) {
-                                note.hitAccuracy = 1;
-                            } else if (noteY > NotesChannel.noteHitEndY - perfectHitRange) {
+                        if (note.isNoteHittable) {
+                            if (noteY < NotesChannel.noteHitStartY + perfectHitRange || noteY > NotesChannel.noteHitEndY - perfectHitRange) {
                                 note.hitAccuracy = 1;
                             } else if (noteY < channelHeight + perfectHitRange && noteY > channelHeight - perfectHitRange) {
                                 note.hitAccuracy = 3;
@@ -679,20 +583,20 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
                             }
                         }
 
-                        if (noteY >= channelHeight && (noteEventListener = channel.noteListener) != null && !note.isAlreadyPlayed && noteEventListener.onNotePlayed(note)) {
+                        if (noteY >= channelHeight && channel.noteListener != null && !note.isAlreadyPlayed && channel.noteListener.onNotePlayed(note)) {
                             note.isAlreadyPlayed = true;
                         }
 
                         if (note.isAlreadyPlayed) {
                             channel.removeNote(i);
                         } else if (noteRect.getTop() >= channelHeight) {
-                            if (isPressable) {
+                            if (note.isPressable) {
                                 note.hitAccuracy = 0;
                                 channel.notifyNoteMissed(0);
                             }
                             channel.removeNote(i);
                             if (!note.isNoteHittable) {
-                                pendingNotes.add(0, note);
+                                pendingNotesLocal.add(0, note);
                             }
                         }
                     }
@@ -701,60 +605,55 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             }
         }
 
-        if (this.isAutoScrollEnabled && !this.isKeyBeingPressed && (lastNote = (activeNotesQueue = this.activeNotes).peekLast()) != null) {
-            if (!lastNote.isNoteHittable && !lastNote.isAlreadyPlayed) {
-                int scrollDirection = ((KeyBoards) this.keyBoardsInterface).getScrollDirection(lastNote.noteIndex);
-                float scrollAmount = 0.0f;
+        if (this.isAutoScrollEnabled && !this.isKeyBeingPressed) {
+            LearnNote lastNote = this.activeNotes.peekLast();
+            if (lastNote != null) {
+                if (!lastNote.isNoteHittable && !lastNote.isAlreadyPlayed) {
+                    int scrollDirection = ((KeyBoards) this.keyBoardsInterface).getScrollDirection(lastNote.noteIndex);
+                    float scrollAmount = 0.0f;
+                    NotesChannel notesChannel = null;
 
-                if (scrollDirection < 0) {
-                    scrollAmount = -this.scrollStep;
-                    notesChannel = this.notesChannels.get(this.keyBoardsInterface.getMidiNote((int) (((this.currentScrollX + scrollAmount) / this.keyWidth) + this.keysForLearningMode)));
-                } else if (scrollDirection > 0) {
-                    scrollAmount = this.scrollStep;
-                    notesChannel = this.notesChannels.get(this.keyBoardsInterface.getMidiNote((int) ((this.currentScrollX + scrollAmount) / this.keyWidth)));
-                } else {
-                    activeNotesQueue.pollLast();
-                    notesChannel = null;
-                }
-
-                if (notesChannel != null && !notesChannel.needsUpdate) {
-                    Handler handler = this.mainHandler;
-                    Message msg = handler.obtainMessage(102);
-                    Bundle data = msg.getData();
-                    if (data == null) {
-                        data = new Bundle();
+                    if (scrollDirection < 0) {
+                        scrollAmount = -this.scrollStep;
+                        notesChannel = this.notesChannels.get(this.keyBoardsInterface.getMidiNote((int) (((this.currentScrollX + scrollAmount) / this.keyWidth) + this.keysForLearningMode)));
+                    } else if (scrollDirection > 0) {
+                        scrollAmount = this.scrollStep;
+                        notesChannel = this.notesChannels.get(this.keyBoardsInterface.getMidiNote((int) ((this.currentScrollX + scrollAmount) / this.keyWidth)));
+                    } else {
+                        this.activeNotes.pollLast();
                     }
-                    data.putFloat("offsetX", this.currentScrollX + scrollAmount);
-                    msg.setData(data);
-                    handler.sendMessage(msg);
-                    return;
+
+                    if (notesChannel != null && !notesChannel.needsUpdate) {
+                        Message msg = this.mainHandler.obtainMessage(102);
+                        Bundle data = msg.getData();
+                        if (data == null) data = new Bundle();
+                        data.putFloat("offsetX", this.currentScrollX + scrollAmount);
+                        msg.setData(data);
+                        this.mainHandler.sendMessage(msg);
+                    }
+                } else {
+                    this.activeNotes.pollLast();
                 }
-                return;
             }
-            activeNotesQueue.pollLast();
         }
     }
 
 
-    @Override // com.gamestar.opengl.components.Scene
+    @Override
     public final void onViewChanged(float f7, float f10) {
         this.rootNode.restoreScaleX();
         if (!this.isSurfaceInitialized) {
             this.rootNode.restoreScaleY();
         }
         this.rootNode.restoreTranslateX();
-        DropProgressBar dropProgressBar = this.dropProgressBar;
-        if (dropProgressBar != null) {
-            dropProgressBar.progressBarWidth = f7;
-            RectNode rectNode = dropProgressBar.progressBar;
-            rectNode.setOriginWidth(f7);
-            rectNode.updateNode(this);
-            RectNode rectNode2 = dropProgressBar.loopStartMarker;
-            rectNode2.setOriginWidth(f7);
-            rectNode2.updateNode(this);
-            RectNode rectNode3 = dropProgressBar.loopEndMarker;
-            rectNode3.setOriginWidth(f7);
-            rectNode3.updateNode(this);
+        if (this.dropProgressBar != null) {
+            this.dropProgressBar.progressBarWidth = f7;
+            this.dropProgressBar.progressBar.setOriginWidth(f7);
+            this.dropProgressBar.progressBar.updateNode(this);
+            this.dropProgressBar.loopStartMarker.setOriginWidth(f7);
+            this.dropProgressBar.loopStartMarker.updateNode(this);
+            this.dropProgressBar.loopEndMarker.setOriginWidth(f7);
+            this.dropProgressBar.loopEndMarker.updateNode(this);
         }
         this.needsRecalculation = true;
         recalculateSceneLayout();
@@ -762,11 +661,10 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
         this.scrollStep = this.keyWidth / 160.0f;
     }
 
-    @Override // com.gamestar.perfectpiano.learn.w.a
+    @Override
     public void spawnParticleEffect(int effectType, float x, int mode, int intensity) {
         ParticleNode particleNode;
-        LinkedList linkedList = this.particleEffects;
-        if (linkedList.size() < 6) {
+        if (this.particleEffects.size() < 6) {
             particleNode = new FireworksParticleNode(0.0f, 1.0f, 0.18f, 0.2f);
             particleNode.setLayoutType(Node.LayoutType.MATCH_WIDTH);
             particleNode.setMaxParticleCount(9);
@@ -774,11 +672,12 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             particleNode.updateNode(this);
             particleNode.setAutoRemove(false);
         } else {
-            particleNode = (ParticleNode) linkedList.poll();
+            particleNode = this.particleEffects.poll();
         }
         if (particleNode != null) {
-            linkedList.offer(particleNode);
-            particleNode.setParticleCount(particleEffectSizes[effectType - 1]);
+            this.particleEffects.offer(particleNode);
+            particleNode.setParticleCount(PARTICLE_EFFECT_SIZES[effectType - 1]);
+
             if (mode == PlayMode.RIGHT.toInt()) {
                 particleNode.setImageName("mp_star_right.png");
             } else if (mode == PlayMode.LEFT.toInt()) {
@@ -786,6 +685,7 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             } else {
                 particleNode.setImageName("mp_star_voice.png");
             }
+
             particleNode.setScale((this.keyWidth * 0.7f) / particleNode.getOriginRect().getWidth());
             particleNode.setX(x);
             particleNode.setY(getRect().getHeight());
@@ -796,51 +696,49 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
     }
 
 
-    @Override // com.gamestar.perfectpiano.learn.f
+    @Override
     public final void pausePlayback() {
         this.isMidiInputCleared = false;
     }
 
-    @Override // com.gamestar.perfectpiano.learn.f
+    @Override
     public final void resumePlayback() {
-        GameSurfaceView gameSurfaceView = this.gameSurfaceView;
-        if (gameSurfaceView != null) {
-            gameSurfaceView.onPause();
+        if (this.gameSurfaceView != null) {
+            this.gameSurfaceView.onPause();
         }
     }
 
-    @Override // com.gamestar.perfectpiano.learn.f
+    @Override
     public void release() {
         try {
-            this.gameSurfaceView.destroy();
-            this.gameSurfaceView = null;
-            NotesManager.a();
-        } catch (NullPointerException e) {
-            Log.e("CATCH", "a: " + e.getLocalizedMessage());
+            if (this.gameSurfaceView != null) {
+                this.gameSurfaceView.destroy();
+                this.gameSurfaceView = null;
+            }
+            NotesManager.releaseAll();
+        } catch (Exception e) {
+            Log.e("CATCH", "release: " + e.getLocalizedMessage());
         }
     }
 
-    @Override // com.gamestar.perfectpiano.learn.f
+    @Override
     public final void resumeSurfaceRendering() {
-        GameSurfaceView gameSurfaceView = this.gameSurfaceView;
-        if (gameSurfaceView != null) {
-            gameSurfaceView.onResume();
+        if (this.gameSurfaceView != null) {
+            this.gameSurfaceView.onResume();
         }
     }
 
-    @Override // com.gamestar.perfectpiano.learn.f
+    @Override
     public final void stopPlayback() {
         this.isPlaybackStopped = true;
         this.midiQueue.clear();
         this.isAutoScrollEnabled = false;
     }
 
-
     @Override
     public final void processNoteEvent(NoteEvent noteEvent, MidiEvent midiEvent) {
         int noteIndex = noteEvent._noteIndex;
 
-        // Ensure note index is within valid range
         if (noteIndex < 0 || noteIndex > 87) {
             return;
         }
@@ -848,15 +746,12 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
         NotesChannel notesChannel = this.notesChannels.get(noteIndex);
         int noteVelocity = getNoteVelocity(noteEvent);
 
-        // Ensure NotesManager instance is initialized
         if (NotesManager.instance == null) {
             NotesManager.instance = new NotesManager(0);
         }
 
-        NotesManager notesManager = NotesManager.instance;
         Node noteContainer = notesChannel.noteContainer;
 
-        // Try to create a LearnNote object
         LearnNote learnNote;
         try {
             learnNote = new LearnNote(noteEvent);
@@ -864,7 +759,6 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             learnNote = null;
         }
 
-        // Initialize LearnNote if it exists
         if (learnNote != null && !learnNote.isProcessed) {
             learnNote.noteVisual.restore();
             learnNote.initializeNote(noteEvent);
@@ -875,44 +769,29 @@ public abstract class DropScene extends Scene implements DropAreaInterface, KeyB
             }
         }
 
-        // Add the note to the queue
-        try {
-            learnNote.extraData = noteVelocity;
-            notesChannel.noteQueue.put(learnNote);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+        learnNote.extraData = noteVelocity;
+        notesChannel.noteQueue.offer(learnNote);
 
-        // Add note index to MIDI queue
         this.midiQueue.offer(noteIndex);
 
-        // Process playable notes
         if (learnNote.isPressable) {
-            PlayMode currentPlayMode = this.playMode;
-            PlayMode bothHands = PlayMode.BOTH;
-            LinkedList<LearnNote> activeNotesQueue = this.activeNotes;
-
-            if (currentPlayMode == bothHands) {
+            if (this.playMode == PlayMode.BOTH) {
                 if (learnNote.handType == PlayMode.RIGHT.toInt() || learnNote.handType == PlayMode.VOICE.toInt()) {
-                    activeNotesQueue.offer(learnNote);
+                    this.activeNotes.offer(learnNote);
                 }
-            } else {
-                if (learnNote.handType == currentPlayMode.toInt()) {
-                    activeNotesQueue.offer(learnNote);
-                }
+            } else if (learnNote.handType == this.playMode.toInt()) {
+                this.activeNotes.offer(learnNote);
             }
         }
     }
 
     public final void clearFallingNoteLines() {
-        LinkedList<LineNode> linkedList = this.fallingNoteLines;
-        for (LineNode lineNode : linkedList) {
+        for (LineNode lineNode : this.fallingNoteLines) {
             lineNode.removeFromParent();
         }
-        linkedList.clear();
+        this.fallingNoteLines.clear();
         this.lineQueue.clear();
     }
-
 
     public int getNoteVelocity(NoteEvent noteEvent) {
         return 0;

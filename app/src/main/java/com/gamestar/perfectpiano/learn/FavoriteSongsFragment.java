@@ -84,7 +84,7 @@ public class FavoriteSongsFragment extends Fragment {
 
         songList = loadSongs();
         SongAdapter adapter = new SongAdapter(songList, getContext(), songName -> {
-            clickedSong = songName; // Update selected song
+            clickedSong = songName;
             showCustomDialog();
         });
 
@@ -124,7 +124,7 @@ public class FavoriteSongsFragment extends Fragment {
                 Intent intent = new Intent(getContext(), MainActivity2.class);
                 intent.putExtra("mid_song", clickedSong);
                 startActivity(intent);
-                alertDialog.dismiss(); // Close dialog after starting activity
+                alertDialog.dismiss();
             }
         });
     }

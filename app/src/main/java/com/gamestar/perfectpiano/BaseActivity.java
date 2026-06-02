@@ -10,20 +10,12 @@ import com.gamestar.perfectpiano.ui.SidebarContentView;
 
 public abstract class BaseActivity extends AbsFragmentActivity {
 
-    // Sidebar view component.
     public SidebarContentView sidebarContentView;
 
-    // Root horizontal scrolling layout that holds the main content.
     public HorizontalScrollLayout horizontalScrollLayout;
 
-    // Flag indicating if the sidebar is currently open.
     public boolean isSidebarOpen;
 
-    /**
-     * Hides the sidebar with an optional animation.
-     *
-     * @param animate true to animate the hiding, false for an immediate change.
-     */
     public final void hideSidebar(boolean animate) {
         if (horizontalScrollLayout.isOpen) {
             horizontalScrollLayout.closeSidebar(animate);
@@ -32,15 +24,9 @@ public abstract class BaseActivity extends AbsFragmentActivity {
         }
     }
 
-    /**
-     * Toggles the sidebar's visibility.
-     * <p>
-     * If the sidebar is closed, it starts an animated scroll to open it; if it's open, it hides it.
-     * </p>
-     */
     public final void toggleSidebar() {
         if (!horizontalScrollLayout.isOpen) {
-            // Animate opening the sidebar.
+            //sidebar animation
             horizontalScrollLayout.scroller.startScroll(
                     horizontalScrollLayout.getScrollX(), 0,
                     sidebarContentView.getMeasuredWidth(), 0, 200);
@@ -48,26 +34,18 @@ public abstract class BaseActivity extends AbsFragmentActivity {
             horizontalScrollLayout.isOpen = true;
             sidebarContentView.setVisibility(View.VISIBLE);
 
-            // Animate a slight adjustment for the sidebar content.
             int thirdWidth = sidebarContentView.getMeasuredWidth() / 3;
             sidebarContentView.scroller.startScroll(
                     -thirdWidth, 0, thirdWidth, 0, 200);
             sidebarContentView.invalidate();
-            isSidebarOpen = horizontalScrollLayout.isOpen;
         } else {
-            // Sidebar is open; hide it with animation.
+            //hiding with animation
             horizontalScrollLayout.closeSidebar(true);
             sidebarContentView.animateSidebar(true);
-            isSidebarOpen = horizontalScrollLayout.isOpen;
         }
+        isSidebarOpen = horizontalScrollLayout.isOpen;
     }
 
-    /**
-     * Abstract method to adjust window flags based on the current orientation.
-     * <p>
-     * Subclasses must implement this to configure the window appropriately.
-     * </p>
-     */
     public abstract void adjustWindowFlagsForOrientation();
 
     @Override

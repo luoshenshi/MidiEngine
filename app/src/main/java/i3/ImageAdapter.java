@@ -55,22 +55,22 @@ public final class ImageAdapter extends BaseAdapter {
     }
 
     @Override // android.widget.Adapter
-    public final int getCount() {
+    public int getCount() {
         return Integer.MAX_VALUE;
     }
 
     @Override // android.widget.Adapter
-    public final Object getItem(int i10) {
+    public Object getItem(int i10) {
         return Integer.valueOf(i10);
     }
 
     @Override // android.widget.Adapter
-    public final long getItemId(int i10) {
+    public long getItemId(int i10) {
         return i10;
     }
 
     @Override // android.widget.Adapter
-    public final View getView(int i10, View view, ViewGroup viewGroup) {
+    public View getView(int i10, View view, ViewGroup viewGroup) {
         GalleryItemView galleryItemView = (GalleryItemView) view;
         if (galleryItemView == null) {
             int[] iArr = this.e;

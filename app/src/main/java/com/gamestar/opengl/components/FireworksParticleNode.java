@@ -63,11 +63,7 @@ public class FireworksParticleNode extends ParticleNode {
         for (int i10 = 0; i10 < this.maxParticleCount; i10++) {
             Cell cell = this.mCells.get(i10);
             SpriteNode spriteNode = cell.node;
-            if (i10 > this.particleCount - 1) {
-                z10 = true;
-            } else {
-                z10 = false;
-            }
+            z10 = i10 > this.particleCount - 1;
             spriteNode.setHidden(z10);
             cell.startAlpha = randomFloat(this.startAlphaVar) + this.startAlpha;
             cell.endAlpha = randomFloat(this.endAlphaVar) + this.endAlpha;

@@ -132,10 +132,9 @@ public final class Ascii {
                 return charSequence2;
             }
         }
-        StringBuilder sb2 = new StringBuilder(i10);
-        sb2.append(str2, 0, length);
-        sb2.append(str);
-        return sb2.toString();
+        String sb2 = str2.substring(0, length) +
+                str;
+        return sb2;
     }
 
     public static String toLowerCase(CharSequence charSequence) {

@@ -44,7 +44,7 @@ public class RoundRectNode extends Node {
         this.mRadius = f7;
         this.mColors = new float[4];
         this.mRectVertexs = new float[12];
-        this.mRoundArray = (float[][]) Array.newInstance((Class<?>) Float.TYPE, 10, 2);
+        this.mRoundArray = (float[][]) Array.newInstance(Float.TYPE, 10, 2);
         this.mRoundVertexs = new float[36];
         calculateRoundVertexs();
         this.mIndices = GLUtils.arrayToBuffer(INDICES);
@@ -250,7 +250,8 @@ public class RoundRectNode extends Node {
 
     @Override // com.gamestar.opengl.components.Node
     public void onDrawFrame(GL10 gl10, Resources resources, float f7) {
-        if (this.mHidden) {
+        float[] fArr = this.mColors;
+        if (this.mHidden || fArr == null || this.mCenterVertexs == null || this.mIndices == null) {
             return;
         }
         gl10.glPushMatrix();
@@ -258,23 +259,34 @@ public class RoundRectNode extends Node {
         gl10.glScalef(this.mScaleX, this.mScaleY, 0.0f);
         gl10.glTranslatef(this.mOriginRect.getX() * ((1.0f / this.mScaleX) - 1.0f), this.mOriginRect.getY() * ((1.0f / this.mScaleY) - 1.0f), 0.0f);
         gl10.glEnableClientState(32884);
-        float[] fArr = this.mColors;
         gl10.glColor4f(fArr[0], fArr[1], fArr[2], fArr[3]);
         gl10.glVertexPointer(3, 5126, 0, this.mCenterVertexs);
         short[] sArr = INDICES;
         gl10.glDrawElements(4, sArr.length, 5123, this.mIndices);
-        gl10.glVertexPointer(3, 5126, 0, this.mLeftVertexs);
-        gl10.glDrawElements(4, sArr.length, 5123, this.mIndices);
-        gl10.glVertexPointer(3, 5126, 0, this.mRightVertexs);
-        gl10.glDrawElements(4, sArr.length, 5123, this.mIndices);
-        gl10.glVertexPointer(3, 5126, 0, this.mTopLeftVertexs);
-        gl10.glDrawArrays(6, 0, 12);
-        gl10.glVertexPointer(3, 5126, 0, this.mTopRightVertexs);
-        gl10.glDrawArrays(6, 0, 12);
-        gl10.glVertexPointer(3, 5126, 0, this.mBottomLeftVertexs);
-        gl10.glDrawArrays(6, 0, 12);
-        gl10.glVertexPointer(3, 5126, 0, this.mBottomRightVertexs);
-        gl10.glDrawArrays(6, 0, 12);
+        if (this.mLeftVertexs != null) {
+            gl10.glVertexPointer(3, 5126, 0, this.mLeftVertexs);
+            gl10.glDrawElements(4, sArr.length, 5123, this.mIndices);
+        }
+        if (this.mRightVertexs != null) {
+            gl10.glVertexPointer(3, 5126, 0, this.mRightVertexs);
+            gl10.glDrawElements(4, sArr.length, 5123, this.mIndices);
+        }
+        if (this.mTopLeftVertexs != null) {
+            gl10.glVertexPointer(3, 5126, 0, this.mTopLeftVertexs);
+            gl10.glDrawArrays(6, 0, 12);
+        }
+        if (this.mTopRightVertexs != null) {
+            gl10.glVertexPointer(3, 5126, 0, this.mTopRightVertexs);
+            gl10.glDrawArrays(6, 0, 12);
+        }
+        if (this.mBottomLeftVertexs != null) {
+            gl10.glVertexPointer(3, 5126, 0, this.mBottomLeftVertexs);
+            gl10.glDrawArrays(6, 0, 12);
+        }
+        if (this.mBottomRightVertexs != null) {
+            gl10.glVertexPointer(3, 5126, 0, this.mBottomRightVertexs);
+            gl10.glDrawArrays(6, 0, 12);
+        }
         gl10.glPopMatrix();
         gl10.glDisableClientState(32884);
         super.onDrawFrame(gl10, resources, f7);
@@ -289,12 +301,17 @@ public class RoundRectNode extends Node {
     @Override // com.gamestar.opengl.components.Node
     public void setAlpha(float f7) {
         super.setAlpha(f7);
-        this.mColors[3] = this.mAlpha;
+        if (this.mColors != null) {
+            this.mColors[3] = this.mAlpha;
+        }
     }
 
     public void setColor(int i10) {
         float f7;
         float[] fArr = this.mColors;
+        if (fArr == null) {
+            return;
+        }
         fArr[0] = ((i10 >>> 16) & 255) / 255.0f;
         fArr[1] = ((i10 >>> 8) & 255) / 255.0f;
         fArr[2] = (i10 & 255) / 255.0f;

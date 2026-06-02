@@ -285,10 +285,7 @@ public final class f {
     }
 
     public static boolean t() {
-        if (Build.VERSION.SDK_INT >= 30) {
-            return true;
-        }
-        return false;
+        return Build.VERSION.SDK_INT >= 30;
     }
 
     /* JADX WARN: Type inference failed for: r3v3, types: [i3.d] */
@@ -305,7 +302,7 @@ public final class f {
         }
         File[] listFiles = file.listFiles(new FilenameFilter() { // from class: i3.c
             @Override // java.io.FilenameFilter
-            public final boolean accept(File file2, String str3) {
+            public boolean accept(File file2, String str3) {
                 return str3.endsWith(str2);
             }
         });
@@ -315,7 +312,7 @@ public final class f {
         if (Build.VERSION.SDK_INT >= 24) {
             comparingLong = Comparator.comparingLong(new ToLongFunction() { // from class: i3.d
                 @Override // java.util.function.ToLongFunction
-                public final long applyAsLong(Object obj) {
+                public long applyAsLong(Object obj) {
                     return ((File) obj).lastModified();
                 }
             });

@@ -22,10 +22,6 @@ import com.gamestar.perfectpiano.BaseInstrumentActivity;
 import com.gamestar.perfectpiano.R;
 import com.gamestar.perfectpiano.midiengine.event.meta.MetaEvent;
 
-/**
- * OverviewBar represents the UI component that shows an overview of the piano keys
- * and handles scrolling interaction.
- */
 public class OverviewBar extends View {
 
     private float viewWidth;
@@ -43,7 +39,7 @@ public class OverviewBar extends View {
     private float visibleKeys = 10;
     private float defaultKeyWidth = 100;
     private float leftWhiteKeyIndex = 0;
-    private boolean isScrolling;
+    private final boolean isScrolling;
     private PianoView pianoView;
 
     public OverviewBar(Context context, AttributeSet attrs) {
@@ -68,18 +64,12 @@ public class OverviewBar extends View {
         this.overlayRect = new Rect();
     }
 
-    /**
-     * Updates the layout and requests a redraw.
-     */
     public void updateLayout() {
         recalculateLayout();
         requestLayout();
         invalidate();
     }
 
-    /**
-     * Recalculates key dimensions based on view size.
-     */
     private void recalculateLayout() {
         float totalWidth = getWidth();
         this.horizontalMargin = (totalWidth * 2.0f) / 33.0f;
@@ -106,9 +96,6 @@ public class OverviewBar extends View {
         this.pianoView = pianoView;
     }
 
-    /**
-     * Handles UI updates in a separate thread.
-     */
     private static class UpdateHandler extends Handler {
         @Override
         public void handleMessage(Message msg) {
@@ -120,9 +107,6 @@ public class OverviewBar extends View {
         }
     }
 
-    /**
-     * Scrolls the overview bar based on the provided offset.
-     */
     public void scrollToPosition(float offset) {
         float adjustedOffset = (offset * keyWidth) / defaultKeyWidth;
         this.leftVisibleEdge = adjustedOffset;
@@ -184,24 +168,15 @@ public class OverviewBar extends View {
         return super.onTouchEvent(event);
     }
 
-    /**
-     * Converts the touch position to a scroll offset.
-     */
     private float calculateScrollOffset(float x) {
         return (defaultKeyWidth * ((x - horizontalMargin) - ((visibleKeys * keyWidth) / 2.0f))) / keyWidth;
     }
 
-    /**
-     * Clamps the scroll offset to prevent scrolling out of bounds.
-     */
     private float clampScrollOffset(float offset) {
         float maxOffset = (52 - leftWhiteKeyIndex) * defaultKeyWidth;
         return Math.max(0, Math.min(offset, maxOffset));
     }
 
-    /**
-     * Loads a bitmap resource with proper scaling.
-     */
     private static Bitmap loadBitmap(Resources resources, int resId) {
         TypedValue typedValue = new TypedValue();
         resources.openRawResource(resId, typedValue);
@@ -210,18 +185,12 @@ public class OverviewBar extends View {
         return BitmapFactory.decodeResource(resources, resId, options);
     }
 
-    /**
-     * Flips the given bitmap vertically.
-     */
     private static Bitmap flipBitmap(Bitmap bitmap) {
         Matrix matrix = new Matrix();
         matrix.preRotate(180.0f);
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, false);
     }
 
-    /**
-     * Handles errors when loading bitmaps.
-     */
     private void handleBitmapError() {
         Bitmap fallbackBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.piano_bar);
         this.backgroundBitmap = isFlipped ? flipBitmap(fallbackBitmap) : fallbackBitmap;

@@ -21,11 +21,6 @@ public class HorizontalScrollLayout extends FrameLayout {
         this.scroller = new Scroller(context);
     }
 
-    /**
-     * Closes the sidebar with an optional animation.
-     *
-     * @param animate true to animate the closing, false for an immediate hide.
-     */
     public void closeSidebar(boolean animate) {
         int deltaX = -getScrollX(); // Get current offset to return to position 0.
         int duration = animate ? 200 : 0;

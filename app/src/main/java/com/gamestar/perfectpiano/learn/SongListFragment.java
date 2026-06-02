@@ -82,7 +82,7 @@ public class SongListFragment extends Fragment {
 
         songList = loadSongs();
         SongAdapter adapter = new SongAdapter(songList, getContext(), songName -> {
-            clickedSong = songName; // Update selected song
+            clickedSong = songName;
             showCustomDialog();
         });
 
@@ -96,7 +96,7 @@ public class SongListFragment extends Fragment {
         for (int i = 0; i < MIDI_FILES.length; i++) {
             String songName = MIDI_FILES[i].replace(".mid", "");
             String imagePath = IMAGE_PATHS[i];
-            String artist = SONG_NAME[i]; // Assign artist name
+            String artist = SONG_NAME[i];
             songs.add(new SongItem(songName, imagePath, artist));
         }
 
@@ -122,7 +122,7 @@ public class SongListFragment extends Fragment {
                 Intent intent = new Intent(getContext(), MainActivity2.class);
                 intent.putExtra("mid_song", clickedSong);
                 startActivity(intent);
-                alertDialog.dismiss(); // Close dialog after starting activity
+                alertDialog.dismiss();
             }
         });
     }

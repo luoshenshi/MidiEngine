@@ -13,9 +13,6 @@ public abstract class ActionBarBaseActivity extends AppCompatActivity {
         setupActionBar();
     }
 
-    /**
-     * Configures the ActionBar, enabling the "Up" button if available.
-     */
     private void setupActionBar() {
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {

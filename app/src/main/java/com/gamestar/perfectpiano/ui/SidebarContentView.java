@@ -9,9 +9,6 @@ public class SidebarContentView extends FrameLayout {
 
     public final Scroller scroller;
 
-    /**
-     * Runnable that ensures the sidebar becomes visible after animation.
-     */
     private class ShowSidebarRunnable implements Runnable {
         @Override
         public void run() {
@@ -24,11 +21,6 @@ public class SidebarContentView extends FrameLayout {
         this.scroller = new Scroller(context);
     }
 
-    /**
-     * Animates the sidebar open or closed.
-     *
-     * @param isOpening true to open, false to close.
-     */
     public void animateSidebar(boolean isOpening) {
         int sidebarWidth = getMeasuredWidth() / 3;
         int animationTime = isOpening ? 200 : 0;

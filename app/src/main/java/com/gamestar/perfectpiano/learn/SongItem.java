@@ -1,14 +1,14 @@
 package com.gamestar.perfectpiano.learn;
 
 public class SongItem {
-    private String songPath;
-    private String imagePath;
-    private String songName; // New field
+    private final String songPath;
+    private final String imagePath;
+    private final String songName;
 
     public SongItem(String songPath, String imagePath, String songName) {
         this.songPath = songPath;
         this.imagePath = imagePath;
-        this.songName = songName; // Assign artist
+        this.songName = songName;
     }
 
     public String getSongPath() {
@@ -21,5 +21,5 @@ public class SongItem {
 
     public String getSongName() {
         return songName;
-    } // Getter for artist
+    }
 }

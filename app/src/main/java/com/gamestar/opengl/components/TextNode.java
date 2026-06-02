@@ -58,9 +58,9 @@ public class TextNode extends AbsNode {
         Bitmap createBitmap = Bitmap.createBitmap(intFormat, intFormat2, Bitmap.Config.ARGB_8888);
         new Canvas(createBitmap).drawText(this.mText, 0.0f, -rect.top, this.mPaint);
         float f7 = i10;
-        float f10 = (f7 * 1.0f) / intFormat;
+        float f10 = (f7) / intFormat;
         float f11 = i11;
-        float f12 = (1.0f * f11) / intFormat2;
+        float f12 = (f11) / intFormat2;
         FloatBuffer floatBuffer = this.mTextureCoords;
         if (floatBuffer == null) {
             this.mTextureCoords = GLUtils.arrayToBuffer(GLUtils.rectToArray(0.0f, 0.0f, f10, f12));
@@ -98,7 +98,7 @@ public class TextNode extends AbsNode {
             initTextTexture(gl10);
             this.mTextChanged = false;
         }
-        if (this.mHidden) {
+        if (this.mHidden || this.mTextureCoords == null || this.mVertexs == null || this.mIndices == null) {
             return;
         }
         gl10.glPushMatrix();

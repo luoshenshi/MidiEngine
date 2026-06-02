@@ -124,7 +124,7 @@ public class SpriteNode extends AbsNode {
             initTexture(gl10, resources);
             this.mIsCreatedTextureId = true;
         }
-        if (!this.mHidden && this.mTextureCoords != null) {
+        if (!this.mHidden && this.mTextureCoords != null && this.mVertexs != null && this.mIndices != null) {
             gl10.glPushMatrix();
             gl10.glTranslatef(this.mTranslateX, this.mTranslateY, 0.0f);
             gl10.glScalef(this.mScaleX, this.mScaleY, 0.0f);

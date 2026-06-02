@@ -16,7 +16,7 @@ import org.xml.sax.helpers.DefaultHandler;
 /* loaded from: classes.dex */
 public class SpriteImageCache extends DefaultHandler {
     private static SpriteImageCache mSpriteImageCache;
-    private static SparseIntArray mTextureIds = new SparseIntArray();
+    private static final SparseIntArray mTextureIds = new SparseIntArray();
     private int mFramesFlag;
     private Image mImage;
     private Map<String, Image> mImagesMap;

@@ -62,7 +62,7 @@ public class FrameAnimationNode extends AbsNode {
         if (this.mTextureCoords == null) {
             initTextures(gl10, resources);
         }
-        if (this.mHidden) {
+        if (this.mHidden || this.mTextureIds == null || this.mVertexs == null || this.mIndices == null) {
             return;
         }
         if (this.mFrameCount > 1000) {
@@ -109,7 +109,7 @@ public class FrameAnimationNode extends AbsNode {
     }
 
     public void setIntervalTime(int i10) {
-        int i11 = (int) (i10 / 17);
+        int i11 = i10 / 17;
         if (i11 > 0) {
             this.mInterval = i11;
             return;

@@ -7,8 +7,8 @@ import com.gamestar.opengl.components.Node;
 public class ScaleAction extends Action {
     private float mDurScaleX;
     private float mDurScaleY;
-    private float mEndScaleX;
-    private float mEndScaleY;
+    private final float mEndScaleX;
+    private final float mEndScaleY;
     private boolean mFlag;
     private float mStartScaleX;
     private float mStartScaleY;

@@ -7,7 +7,7 @@ import java.util.Comparator;
 /* loaded from: classes.dex */
 public final class e implements Comparator<File> {
     @Override // java.util.Comparator
-    public final int compare(File file, File file2) {
+    public int compare(File file, File file2) {
         long lastModified = file.lastModified();
         long lastModified2 = file2.lastModified();
         if (lastModified < lastModified2) {

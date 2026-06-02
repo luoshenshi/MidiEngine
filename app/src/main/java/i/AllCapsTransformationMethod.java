@@ -6,19 +6,18 @@ import android.text.method.TransformationMethod;
 import android.view.View;
 import java.util.Locale;
 
-/* compiled from: AllCapsTransformationMethod.java */
+/**
+ * @param f28415c renamed from: c, reason: collision with root package name
+ */ /* compiled from: AllCapsTransformationMethod.java */
 /* loaded from: classes.dex */
-public final class AllCapsTransformationMethod implements TransformationMethod {
+public record AllCapsTransformationMethod(Locale f28415c) implements TransformationMethod {
 
-    /* renamed from: c, reason: collision with root package name */
-    public final Locale f28415c;
-
-    public AllCapsTransformationMethod(Context context) {
-        this.f28415c = context.getResources().getConfiguration().locale;
+    public AllCapsTransformationMethod(Context f28415c) {
+        this.f28415c = f28415c.getResources().getConfiguration().locale;
     }
 
     @Override // android.text.method.TransformationMethod
-    public final CharSequence getTransformation(CharSequence charSequence, View view) {
+    public CharSequence getTransformation(CharSequence charSequence, View view) {
         if (charSequence != null) {
             return charSequence.toString().toUpperCase(this.f28415c);
         }
@@ -26,6 +25,6 @@ public final class AllCapsTransformationMethod implements TransformationMethod {
     }
 
     @Override // android.text.method.TransformationMethod
-    public final void onFocusChanged(View view, CharSequence charSequence, boolean z10, int i10, Rect rect) {
+    public void onFocusChanged(View view, CharSequence charSequence, boolean z10, int i10, Rect rect) {
     }
 }

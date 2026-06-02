@@ -17,6 +17,6 @@ public final class Score {
         this.b = 0;
         int random = (int) (Math.random() * 1000);
         this.f29523a = random;
-        this.b = random + 0;
+        this.b = random;
     }
 }

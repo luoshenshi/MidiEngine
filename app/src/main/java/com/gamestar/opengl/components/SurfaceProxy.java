@@ -15,7 +15,7 @@ public final class SurfaceProxy {
     public static final long MSPF = 17;
     private Context mContext;
     private long mLastTime;
-    private Resources mResources;
+    private final Resources mResources;
     private Deque<Scene> mScenes;
 
     public SurfaceProxy(Context context) {

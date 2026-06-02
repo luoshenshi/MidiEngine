@@ -303,14 +303,13 @@ public class MidiProcessor implements MidiPlayerCallback {
                             MidiEvent midiEvent2 = null;
                             while (it.hasNext()) {
                                 midiEvent2 = it.next();
-                                if (next instanceof NoteOn) {
+                                if (next instanceof NoteOn noteOn) {
                                     long tick = next.getTick();
                                     while (true) {
                                         if (tick != midiEvent2.getTick()) {
                                             break;
                                         }
                                         if (midiEvent2 instanceof NoteOn noteOn2) {
-                                            NoteOn noteOn = (NoteOn) next;
                                             noteOn.setNoteOffEnable(false);
                                             noteOn2.setNoteOffEnable(false);
                                             if (noteOn.getNoteValue() < noteOn2.getNoteValue()) {

@@ -45,7 +45,7 @@ public final class MulTracksRecordOut implements IRecordOut, MidiRecordCallback 
         public RecordTrack() {
         }
 
-        public final void addNoteEvent(ChannelEvent channelEvent) {
+        public void addNoteEvent(ChannelEvent channelEvent) {
             channelEvent.setTick((long) MidiUtil.msToTicks(System.currentTimeMillis() - MulTracksRecordOut.this.f28238c, 1.0f / f28239d, 120));
             this.f28240a.add(channelEvent);
         }
@@ -57,13 +57,13 @@ public final class MulTracksRecordOut implements IRecordOut, MidiRecordCallback 
     }
 
     @Override // h5.a
-    public final String a() {
+    public String a() {
         this.e = null;
         return c(null, null);
     }
 
     @Override // h5.a
-    public final void sendNoteEvent(int i10, int i11, int i12, int i13) {
+    public void sendNoteEvent(int i10, int i11, int i12, int i13) {
         ArrayList arrayList = this.f28237a;
         if (arrayList.size() > 0) {
             Iterator it = arrayList.iterator();
@@ -77,17 +77,13 @@ public final class MulTracksRecordOut implements IRecordOut, MidiRecordCallback 
     }
 
     @Override // h5.a
-    public final String c(String str, String str2) {
+    public String c(String str, String str2) {
         boolean z10;
         String str3;
         String str4;
         ArrayList arrayList;
         this.e = null;
-        if (str == null) {
-            z10 = true;
-        } else {
-            z10 = false;
-        }
+        z10 = str == null;
         if (str2 == null) {
             str3 = "Keyboards";
         } else {
@@ -155,7 +151,7 @@ public final class MulTracksRecordOut implements IRecordOut, MidiRecordCallback 
     }
 
     @Override // h5.a
-    public final String getTitle() {
+    public String getTitle() {
         return this.b;
     }
 }

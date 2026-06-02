@@ -26,7 +26,6 @@ public class PerfectPianoSidebar extends LinearLayout implements AddAndSubPrefer
     private AddAndSubPreference keyCountPreference;
     public CommonThings.OnCommonThingsChanged commonThingsChanged;
 
-    // Constructors for XML inflation
     public PerfectPianoSidebar(Context context) {
         super(context);
         initializeSidebar(context);
@@ -42,9 +41,6 @@ public class PerfectPianoSidebar extends LinearLayout implements AddAndSubPrefer
         initializeSidebar(context);
     }
 
-    /**
-     * Initializes the sidebar, setting up layout and UI components.
-     */
     private void initializeSidebar(Context context) {
         if (context instanceof BaseInstrumentActivity) {
             this.instrumentActivity = (BaseInstrumentActivity) context;
@@ -57,9 +53,6 @@ public class PerfectPianoSidebar extends LinearLayout implements AddAndSubPrefer
         initializePreferences();
     }
 
-    /**
-     * Initializes UI components and their default states.
-     */
     private void initializePreferences() {
         recordListPreference = findViewById(R.id.menu_record_list);
         settingsPreference = findViewById(R.id.menu_setting);
@@ -69,7 +62,6 @@ public class PerfectPianoSidebar extends LinearLayout implements AddAndSubPrefer
         lockSwitch = findViewById(R.id.menu_is_lock);
         keyCountPreference = findViewById(R.id.control_key_num);
 
-        // Set default switch states
         reverbSwitch.setChecked(false);
         shakeSwitch.setChecked(false);
         sustainSwitch.setChecked(false);
@@ -80,35 +72,23 @@ public class PerfectPianoSidebar extends LinearLayout implements AddAndSubPrefer
         keyCountPreference.setUpdateSidebarListener(this);
     }
 
-    /**
-     * Determines whether touch events should be intercepted.
-     */
     @Override
     public final boolean onInterceptTouchEvent(MotionEvent motionEvent) {
         return (instrumentActivity != null && !instrumentActivity.isSidebarOpen) || super.onInterceptTouchEvent(motionEvent);
     }
 
-    /**
-     * Increases the number of visible keys.
-     */
     @Override
     public void increase() {
         CommonThings.increaseKeys();
         updateKeyCountDisplay();
     }
 
-    /**
-     * Decreases the number of visible keys.
-     */
     @Override
     public void decrease() {
         CommonThings.decreaseKeys();
         updateKeyCountDisplay();
     }
 
-    /**
-     * Updates the key count preference title.
-     */
     private void updateKeyCountDisplay() {
         keyCountPreference.setTitle("Visible Keys: " + (int) CommonThings.VISIBLE_KEYS);
     }

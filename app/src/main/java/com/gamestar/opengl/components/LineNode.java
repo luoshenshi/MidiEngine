@@ -52,7 +52,8 @@ public class LineNode extends Node {
 
     @Override // com.gamestar.opengl.components.Node
     public void onDrawFrame(GL10 gl10, Resources resources, float f7) {
-        if (this.mHidden) {
+        float[] fArr = this.mColors;
+        if (this.mHidden || fArr == null || this.mVertexs == null) {
             return;
         }
         gl10.glPushMatrix();
@@ -61,7 +62,6 @@ public class LineNode extends Node {
         gl10.glTranslatef(this.mOriginRect.getX() * ((1.0f / this.mScaleX) - 1.0f), this.mOriginRect.getY() * ((1.0f / this.mScaleY) - 1.0f), 0.0f);
         gl10.glEnableClientState(32884);
         gl10.glVertexPointer(3, 5126, 0, this.mVertexs);
-        float[] fArr = this.mColors;
         gl10.glColor4f(fArr[0], fArr[1], fArr[2], fArr[3]);
         gl10.glDrawArrays(1, 0, 2);
         gl10.glPopMatrix();
@@ -78,12 +78,17 @@ public class LineNode extends Node {
     @Override // com.gamestar.opengl.components.Node
     public void setAlpha(float f7) {
         super.setAlpha(f7);
-        this.mColors[3] = this.mAlpha;
+        if (this.mColors != null) {
+            this.mColors[3] = this.mAlpha;
+        }
     }
 
     public void setColor(int i10) {
         float f7;
         float[] fArr = this.mColors;
+        if (fArr == null) {
+            return;
+        }
         fArr[0] = ((i10 >>> 16) & 255) / 255.0f;
         fArr[1] = ((i10 >>> 8) & 255) / 255.0f;
         fArr[2] = (i10 & 255) / 255.0f;

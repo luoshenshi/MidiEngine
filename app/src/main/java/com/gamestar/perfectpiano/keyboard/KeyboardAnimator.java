@@ -3,39 +3,25 @@ package com.gamestar.perfectpiano.keyboard;
 import android.os.Handler;
 import android.os.Message;
 
-/**
- * Handles the animation of the keyboard, such as smooth scaling effects.
- */
 public final class KeyboardAnimator {
 
-    // Listener for keyboard updates
     public KeyboardAnimationListener animationListener;
 
-    // Animation control parameters
     public final float startScale;
     public final float endScale;
     public float animationProgress;
     public boolean isAnimationComplete = true;
-    public float animationStep = (float) (47.12388980384689d / 400.0f); // Predefined step value
+    public float animationStep = (float) (47.12388980384689d / 400.0f);
 
-    // Animation message ID
     public static final int ANIMATION_UPDATE = 101;
 
-    // Animation completion threshold (close to 3π/2)
     public static final double ANIMATION_END_THRESHOLD = 4.71238898038469d;
 
-    // Handler for animation updates
     public final AnimationHandler animationHandler = new AnimationHandler();
 
-    /**
-     * Interface for handling animation updates.
-     */
     public interface KeyboardAnimationListener {
     }
 
-    /**
-     * Handles animation updates for smooth transitions.
-     */
     public class AnimationHandler extends Handler {
         @Override
         public void handleMessage(Message message) {
@@ -45,20 +31,11 @@ public final class KeyboardAnimator {
         }
     }
 
-    /**
-     * Constructor for initializing the keyboard animator.
-     *
-     * @param startScale Initial scale value
-     * @param endScale   Final scale value
-     */
     public KeyboardAnimator(float startScale, float endScale) {
         this.startScale = startScale;
         this.endScale = endScale;
     }
 
-    /**
-     * Processes the next animation frame.
-     */
     public void processAnimationFrame() {
         if (!isAnimationComplete) {
             animationProgress += animationStep;
@@ -74,18 +51,12 @@ public final class KeyboardAnimator {
         }
     }
 
-    /**
-     * Interpolates between two scale values.
-     */
     public float interpolateScale(float start, float end, float factor) {
-        return a6.b.c(start, end, factor, end);  // Assuming `a6.b.c()` is a scaling interpolation function.
+        return a6.b.c(start, end, factor, end);
     }
 
-    /**
-     * Finalizes the animation process.
-     */
     public void finalizeAnimation() {
-        animationProgress = (float) Math.PI; // Set to π
+        animationProgress = (float) Math.PI;
         isAnimationComplete = true;
 
         if (animationListener != null) {
@@ -94,23 +65,20 @@ public final class KeyboardAnimator {
         }
     }
 
-    /**
-     * Updates the keyboard scale animation.
-     */
     public void updateKeyboardAnimation(float scaleFactor) {
         if (animationListener != null) {
             KeyBoards keyboard = (KeyBoards) animationListener;
-            keyboard.B = scaleFactor;
+            keyboard.offsetX = scaleFactor;
             keyboard.postInvalidate();
 
-            KeyBoardsInterface.KeyboardMovedListener overviewBar = keyboard.A;
+            KeyBoardsInterface.KeyboardMovedListener overviewBar = keyboard.keyboardMovedListener;
             if (overviewBar != null) {
                 ((OverviewBar) overviewBar).scrollToPosition(scaleFactor);
             }
 
-            KeyBoardsInterface.KeyPressListener keyboardListener = keyboard.D;
+            KeyBoardsInterface.KeyPressListener keyboardListener = keyboard.keyPressListener;
             if (keyboardListener != null) {
-                keyboardListener.onZoom(scaleFactor, keyboard.f10083n);
+                keyboardListener.onZoom(scaleFactor, keyboard.visibleWhiteKeys);
             }
         }
     }

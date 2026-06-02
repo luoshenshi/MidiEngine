@@ -20,9 +20,6 @@ public class Navigator extends LinearLayout {
         super(context, attrs, defStyleAttr);
     }
 
-    /**
-     * Resets the color filter of arrow buttons to default.
-     */
     public void resetArrowButtons() {
         fastForwardButton.getBackground().clearColorFilter();
         rewindButton.getBackground().clearColorFilter();

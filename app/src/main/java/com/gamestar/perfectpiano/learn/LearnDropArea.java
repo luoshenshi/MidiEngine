@@ -18,62 +18,60 @@ import w3.LearnNoteHelper;
 /* compiled from: LearnDropArea.java */
 /* loaded from: classes.dex */
 public final class LearnDropArea extends DropScene implements SharedPreferences.OnSharedPreferenceChangeListener, DropSeekBar.SeekBarListener {
-    public int T;
-    public boolean U;
-    public int V;
-    public float W;
-    public int X;
-    public int Y;
-    public int Z;
+    public int activeNoteIndex;
+    public boolean isAutoPlayEnabled;
+    public int autoPlayState;
+    public float playSpeed;
+    public int missCount;
+    public int perfectCount;
+    public int goodCount;
 
     public LearnDropArea(Context context, LearnNoteHelper learnNoteHelperVar, PianoView pianoView) {
         super(context, learnNoteHelperVar, false, pianoView);
-        this.T = -1;
-        this.U = true;
-        this.W = 1.0f;
-        this.X = 0;
-        this.Y = 0;
-        this.Z = 0;
+        this.activeNoteIndex = -1;
+        this.isAutoPlayEnabled = true;
+        this.playSpeed = 1.0f;
+        this.missCount = 0;
+        this.perfectCount = 0;
+        this.goodCount = 0;
         NotesChannel.isDebugMode = this.isSurfaceInitialized;
         Prefs.registerPreferenceChangeListener(context, this);
     }
 
-    public final void C() {
-        Handler handler;
-        if (this.isMidiInputCleared && (handler = this.handler) != null) {
-            handler.removeMessages(8);
+    public void checkAutoPlayState() {
+        Handler localHandler;
+        if (this.isMidiInputCleared && (localHandler = this.handler) != null) {
+            localHandler.removeMessages(8);
             Message obtainMessage = this.handler.obtainMessage(8);
             obtainMessage.obj = Boolean.TRUE;
             this.handler.sendMessage(obtainMessage);
         }
     }
 
-    public final void D(LearnNote learnNoteVar) {
-        Handler handler;
-        if (this.U && (handler = this.handler) != null && learnNoteVar.isPressable && !learnNoteVar.isAlreadyPlayed && !this.isMidiInputCleared) {
-            Message obtainMessage = handler.obtainMessage(8);
+    public void playNoteAutomatically(LearnNote learnNoteVar) {
+        Handler localHandler;
+        if (this.isAutoPlayEnabled && (localHandler = this.handler) != null && learnNoteVar.isPressable && !learnNoteVar.isAlreadyPlayed && !this.isMidiInputCleared) {
+            Message obtainMessage = localHandler.obtainMessage(8);
             obtainMessage.obj = Boolean.FALSE;
             this.handler.sendMessage(obtainMessage);
-            int i10 = learnNoteVar.noteIndex;
-            this.T = i10;
+            this.activeNoteIndex = learnNoteVar.noteIndex;
             KeyBoardsInterface keyBoardsInterfaceVar = this.keyBoardsInterface;
             if (keyBoardsInterfaceVar != null) {
-//                ((KeyBoards) cVar).m(i10, qVar.f32424g);
+                // Implementation hook placeholder
             }
         }
     }
 
-    @Override // com.gamestar.perfectpiano.learn.h, com.gamestar.perfectpiano.keyboard.c.a
-    public final void updateKeyState(int keyIndex, boolean isPressed) {
+    @Override
+    public void updateKeyState(int keyIndex, boolean isPressed) {
         super.updateKeyState(keyIndex, isPressed);
-        if (this.T == keyIndex) {
-            C();
+        if (this.activeNoteIndex == keyIndex) {
+            checkAutoPlayState();
         }
     }
 
-    @Override // com.gamestar.perfectpiano.learn.f
-    public final void seekTo(long j2) {
-        boolean z10;
+    @Override
+    public void seekTo(long j2) {
         DropProgressBar dropProgressBarVar = this.dropProgressBar;
         if (dropProgressBarVar != null) {
             dropProgressBarVar.maxProgress = j2;
@@ -81,142 +79,128 @@ public final class LearnDropArea extends DropScene implements SharedPreferences.
         }
         this.isPlaybackStopped = false;
         this.currentPlayTime = 0.0d;
-        int u10 = Prefs.getAutoPlayS1(this.context);
-        this.V = u10;
-        if (u10 == 2) {
-            z10 = true;
-        } else {
-            z10 = false;
-        }
-        this.U = z10;
-        this.W = 1.0f;
-        if (u10 != 1) {
-            if (u10 == 2 && 1.0f > 0.0f) {
-                this.W = 0.5f;
+        int autoState = Prefs.getAutoPlayS1(this.context);
+        this.autoPlayState = autoState;
+
+        this.isAutoPlayEnabled = (autoState == 2);
+        this.playSpeed = 1.0f;
+
+        if (autoState != 1) {
+            if (autoState == 2) {
+                this.playSpeed = 0.5f;
             }
         } else {
-            this.W = 0.0f;
+            this.playSpeed = 0.0f;
         }
-        this.X = 0;
-        this.Y = 0;
-        this.Z = 0;
+
+        this.missCount = 0;
+        this.perfectCount = 0;
+        this.goodCount = 0;
     }
 
     @Override
     public void updateMarkerPosition(Marker markerVar) {
-
     }
 
-    public final boolean onNotePlayed(LearnNote learnNote) {
-        boolean z10;
+    public boolean onNotePlayed(LearnNote learnNote) {
+        boolean playedSuccessfully;
         Integer peek;
-        KeyBoardsInterface keyBoardsInterfaceVar;
-        Handler handler;
-        int i10 = learnNote.noteIndex;
+        KeyBoardsInterface kbInterface;
+        Handler localHandler;
+        int noteIdx = learnNote.noteIndex;
         LinkedBlockingQueue<Integer> linkedBlockingQueue = this.midiQueue;
         linkedBlockingQueue.poll();
-        KeyBoardsInterface keyBoardsInterfaceVar2 = this.keyBoardsInterface;
-        if (keyBoardsInterfaceVar2 != null) {
-            int s8 = ((KeyBoards) keyBoardsInterfaceVar2).getScrollDirection(i10);
-            int i11 = this.V;
-            PlayMode playModeVar = PlayMode.BOTH;
-            z10 = true;
-            if (i11 == 1) {
-                PlayMode playModeVar2 = this.playMode;
-                if (playModeVar2 == playModeVar) {
-                    ((KeyBoards) this.keyBoardsInterface).p(learnNote.noteEvent);
-                } else if (s8 == 0 && learnNote.handType == playModeVar2.toInt()) {
-                    ((KeyBoards) this.keyBoardsInterface).p(learnNote.noteEvent);
-                } else {
-//                    ((KeyBoards) this.f10422g).r(qVar.f32420a);
+
+        KeyBoardsInterface currentKbInterface = this.keyBoardsInterface;
+        if (currentKbInterface != null) {
+            int scrollDir = ((KeyBoards) currentKbInterface).getScrollDirection(noteIdx);
+            int currentAutoState = this.autoPlayState;
+            PlayMode bothMode = PlayMode.BOTH;
+            playedSuccessfully = true;
+
+            if (currentAutoState == 1) {
+                PlayMode currentPlayMode = this.playMode;
+                if (currentPlayMode == bothMode) {
+                    ((KeyBoards) this.keyBoardsInterface).handleChannelEvent(learnNote.noteEvent);
+                } else if (scrollDir == 0 && learnNote.handType == currentPlayMode.toInt()) {
+                    ((KeyBoards) this.keyBoardsInterface).handleChannelEvent(learnNote.noteEvent);
                 }
             } else {
-                PlayMode playModeVar3 = this.playMode;
-                if (playModeVar3 == playModeVar) {
-                    if (s8 != 0) {
-                        ((KeyBoards) this.keyBoardsInterface).p(learnNote.noteEvent);
-                        sendMidiNoteEvent(i10, learnNote.noteEvent.getType());
+                PlayMode currentPlayMode = this.playMode;
+                if (currentPlayMode == bothMode) {
+                    if (scrollDir != 0) {
+                        ((KeyBoards) this.keyBoardsInterface).handleChannelEvent(learnNote.noteEvent);
+                        sendMidiNoteEvent(noteIdx, learnNote.noteEvent.getType());
                     } else {
-                        D(learnNote);
+                        playNoteAutomatically(learnNote);
                     }
-                } else if (s8 == 0 && learnNote.handType == playModeVar3.toInt()) {
-                    D(learnNote);
+                } else if (scrollDir == 0 && learnNote.handType == currentPlayMode.toInt()) {
+                    playNoteAutomatically(learnNote);
                 } else {
-//                    ((KeyBoards) this.f10422g).r(qVar.f32420a);
-                    sendMidiNoteEvent(i10, learnNote.noteEvent.getType());
+                    sendMidiNoteEvent(noteIdx, learnNote.noteEvent.getType());
                 }
             }
+
             peek = linkedBlockingQueue.peek();
-            keyBoardsInterfaceVar = this.keyBoardsInterface;
-            if (keyBoardsInterfaceVar != null && (handler = this.handler) != null) {
+            kbInterface = this.keyBoardsInterface;
+            if (kbInterface != null && (localHandler = this.handler) != null) {
                 if (peek != null) {
-                    handler.sendEmptyMessage(4);
-                    return z10;
+                    localHandler.sendEmptyMessage(4);
+                    return playedSuccessfully;
                 }
-                int s10 = ((KeyBoards) keyBoardsInterfaceVar).getScrollDirection(peek);
-                if (s10 == 0) {
+                int peekScrollDir = ((KeyBoards) kbInterface).getScrollDirection(peek);
+                if (peekScrollDir == 0) {
                     this.handler.sendEmptyMessage(4);
-                } else if (s10 < 0) {
+                } else if (peekScrollDir < 0) {
                     this.handler.sendEmptyMessage(5);
                 } else {
                     this.handler.sendEmptyMessage(6);
                 }
             }
-            return z10;
+            return playedSuccessfully;
         }
-        z10 = false;
-        peek = linkedBlockingQueue.peek();
-        keyBoardsInterfaceVar = this.keyBoardsInterface;
-        return z10;
+
+        playedSuccessfully = false;
+        return playedSuccessfully;
     }
 
-
-    @Override // com.gamestar.perfectpiano.learn.w.a
-    public final void onMissedNote(int noteIndex, int intensity) {
+    @Override
+    public void onMissedNote(int noteIndex, int intensity) {
         if (((KeyBoards) this.keyBoardsInterface).getScrollDirection(noteIndex) == 0 && intensity != -1) {
             if (intensity != 0) {
                 if (intensity != 4) {
-                    this.X++;
-                    return;
+                    this.missCount++;
                 } else {
-                    this.Z++;
-                    return;
+                    this.goodCount++;
                 }
-            }
-            this.Y++;
-        }
-    }
-
-    @Override // android.content.SharedPreferences.OnSharedPreferenceChangeListener
-    public final void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String str) {
-        boolean z10;
-        if (str.equals("AUTOPLAY_S1")) {
-            int u10 = Prefs.getAutoPlayS1(this.context);
-            this.V = u10;
-            if (u10 == 2) {
-                z10 = true;
             } else {
-                z10 = false;
+                this.perfectCount++;
             }
-            this.U = z10;
-            if (!z10) {
-                this.T = -1;
-                C();
-            }
-            int i10 = this.V;
-            if (i10 != 1) {
-                if (i10 == 2 && this.W > 0.0f) {
-                    this.W = 0.5f;
-                    return;
-                }
-                return;
-            }
-            this.W = 0.0f;
         }
     }
 
-    @Override // com.gamestar.perfectpiano.learn.h, com.gamestar.opengl.components.Scene
-    public final void updateScene(float f7) {
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        if ("AUTOPLAY_S1".equals(key)) {
+            int autoState = Prefs.getAutoPlayS1(this.context);
+            this.autoPlayState = autoState;
+            this.isAutoPlayEnabled = (autoState == 2);
+            if (!this.isAutoPlayEnabled) {
+                this.activeNoteIndex = -1;
+                checkAutoPlayState();
+            }
+            if (this.autoPlayState != 1) {
+                if (this.autoPlayState == 2 && this.playSpeed > 0.0f) {
+                    this.playSpeed = 0.5f;
+                }
+            } else {
+                this.playSpeed = 0.0f;
+            }
+        }
+    }
+
+    @Override
+    public void updateScene(float f7) {
         recalculateSceneLayout();
         if (this.isMidiInputCleared) {
             return;
@@ -224,36 +208,33 @@ public final class LearnDropArea extends DropScene implements SharedPreferences.
         super.updateScene(f7);
     }
 
-    @Override // com.gamestar.perfectpiano.learn.h
-    public final DropProgressBar createProgressBar() {
+    @Override
+    public DropProgressBar createProgressBar() {
         DropSeekBar dropSeekBarVar = new DropSeekBar(this.context);
         dropSeekBarVar.listener = this;
         return dropSeekBarVar;
     }
 
-    @Override // com.gamestar.perfectpiano.learn.h
-    public final boolean shouldEnableSurfaceRendering() {
+    @Override
+    public boolean shouldEnableSurfaceRendering() {
         Prefs.initialize(this.context);
         return Prefs.sharedPreferences.getBoolean("DROP_RECT", false);
     }
 
-    @Override // com.gamestar.perfectpiano.learn.h
-    public final boolean shouldAutoScrollNotes() {
+    @Override
+    public boolean shouldAutoScrollNotes() {
         return true;
     }
 
     @Override
     public void onSeekStarted(double progress) {
-
     }
 
     @Override
     public void onSeeking(double progress) {
-
     }
 
     @Override
     public void onSeekEnded(double progress) {
-
     }
 }
