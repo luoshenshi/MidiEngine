@@ -10,7 +10,9 @@ import java.util.Locale;
  * @param f28415c renamed from: c, reason: collision with root package name
  */ /* compiled from: AllCapsTransformationMethod.java */
 /* loaded from: classes.dex */
-public record AllCapsTransformationMethod(Locale f28415c) implements TransformationMethod {
+public final class AllCapsTransformationMethod implements TransformationMethod {
+
+    private final Locale f28415c;
 
     public AllCapsTransformationMethod(Context f28415c) {
         this.f28415c = f28415c.getResources().getConfiguration().locale;
